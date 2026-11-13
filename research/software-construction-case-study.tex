@@ -1,0 +1,188 @@
+\documentclass[sigconf,nonacm]{acmart}
+
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\setcopyright{none}
+
+\title{When a Go Move Has More Than Two Characters}
+\subtitle{A Case Study in Software Construction and Testable Invariants}
+
+\author{Erick Oduniyi}
+
+\begin{abstract}
+Software that connects a Go board to an external engine must translate
+positions between internal coordinates and textual Go Text Protocol (GTP)
+vertices. In the Go environment in DeepMind's \texttt{physics\_planning\_games}
+repository, the coordinate encoder emitted a column letter followed by a
+one-based row, while the decoder assumed every vertex had exactly two
+characters. That assumption excluded rows 10 through 19 on a 19-by-19 board.
+We describe a local repair that parses the row suffix as a positive integer
+and examine it through the invariant that decoding an encoded position
+recovers the original position. Regression examples cover rows 1, 2, 10, and
+19. Direct, dependency-free checks passed, but the repository's Go logic test
+module could not be run because \texttt{dm\_control} was unavailable. The case
+therefore demonstrates a bounded construction and validation method, not a
+full integration result: sample coverage is limited, board-size bounds are
+checked elsewhere, and external-engine behavior remains unverified.
+\end{abstract}
+
+\keywords{software construction, regression testing, representation invariants, Go, game environments}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+Software often translates domain objects between internal and external forms.
+In a Go environment, a board intersection may be stored as integer row and
+column indices, then encoded as a textual vertex for an external engine. An
+assumption at that boundary can reject otherwise valid moves.
+
+This paper examines a small defect in the Go environment of
+\texttt{physics\_planning\_games}, a collection of physically embedded
+planning environments \cite{mirza2020physically}. Its board-game package
+includes Go logic that communicates with an external engine
+\cite{deepmindresearch}. The coordinate decoder assumed a move string had
+exactly two characters. That assumption held for one-digit rows, but failed
+for rows 10 through 19.
+
+Our contribution is a bounded software-construction case study. We state the
+representation invariant, describe the parser change and regression examples,
+and report both successful focused checks and a blocked project-level test.
+The change is in Python and concerns the game of Go (weiqi); it is not an
+implementation in the Go programming language, a new Go-playing algorithm,
+or a study of Go strategy.
+
+\section{Setting and Defect}
+
+The Go logic represents positions internally with zero-based row and column
+indices. Its encoder converts a column index to a GTP letter and converts the
+row to one-based numbering. The column sequence omits \texttt{i}, following
+the convention used by the implementation. For example, internal row index
+18 and column index 17 encode to \texttt{s19}.
+
+Before the change, the decoder asserted that the input length was exactly
+two, then treated its second character as the row. This works for strings
+such as \texttt{a1} and \texttt{a9}, but rejects \texttt{s10} and \texttt{s19}.
+The defect was therefore a disagreement between the encoder's output domain
+and the decoder's accepted input domain, rather than a Go-rule legality
+failure.
+
+\section{Research Question and Method}
+
+We ask: \emph{Can the coordinate conversion be stated and tested as a
+round-trip property that includes the full row width of a 19-by-19 board?}
+
+The core invariant is
+\[
+  \operatorname{decode}(\operatorname{encode}(p)) = p
+\]
+for every position \(p\) in the supported board domain. This is a
+representation property only. It does not show that a move is legal, that
+the board state is correct, or that an external engine accepts the move.
+
+We inspected the encoder, decoder, and focused coordinate tests; corrected
+the decoder to separate the first character from the remaining row suffix;
+and evaluated round-trip examples at the one-digit/two-digit boundary and
+the last row of a 19-by-19 board. The project tests use a parameterized
+round-trip test. A separate local check invoked the conversion functions
+without importing the full environment, because the project test module
+could not be loaded in the available environment.
+
+\section{Construction}
+
+The decoder now lowercases the input, handles \texttt{pass} as before, and
+for a board vertex reads the first character as the column and the remainder
+as the row. It requires a recognized column and a positive numeric row, then
+converts that row back to zero-based indexing. Malformed vertices raise
+\texttt{ValueError}. Resignation behavior is unchanged.
+
+This change preserves the existing coordinate convention while removing the
+fixed-width assumption. It deliberately does not add a board-size parameter
+to the parser. Consequently, the parser can reject malformed syntax and
+non-positive rows, but it cannot decide whether a syntactically valid
+coordinate lies within a particular board. That check belongs at a layer
+that knows the board size.
+
+\section{Evaluation}
+
+The parameterized test checks four round-trip examples spanning the
+one-digit/two-digit boundary, as summarized in Table~\ref{tab:cases}.
+
+\begin{table}[t]
+  \caption{Round-trip cases in the focused Go logic test. Rows and columns
+  shown as zero-based internal indices.}
+  \label{tab:cases}
+  \centering
+  \small
+  \begin{tabular}{r r l}
+    \toprule
+    Row & Column & GTP vertex \\
+    \midrule
+    0  & 0  & \texttt{a1} \\
+    1  & 0  & \texttt{a2} \\
+    9  & 17 & \texttt{s10} \\
+    18 & 17 & \texttt{s19} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Rows 1 and 2 protect existing one-digit behavior; rows 10 and 19 cover the
+newly supported row-width boundary and the last row of a 19-by-19 board.
+The local dependency-free check also verified that examples with a missing
+row, row zero, the excluded column \texttt{i}, multiple column characters, or
+a nonnumeric row suffix raise \texttt{ValueError}. Those malformed-input
+checks were not added to the repository's parameterized test.
+
+The focused local checks passed for the conversion functions, Python syntax,
+and whitespace validation. The repository test module did not run: package
+import stopped with \texttt{ModuleNotFoundError} for \texttt{dm\_control}.
+Accordingly, we do not report the Go logic test suite as passing. No Go engine
+or OpenSpiel integration test was run.
+
+\section{Discussion}
+
+The defect illustrates how a seemingly harmless shape assumption can narrow
+an interface's valid domain. The round-trip invariant made the expected
+behavior explicit and gave a direct way to test both old and newly affected
+inputs. Including rows at 9 and 10 is particularly useful because it probes
+the point where the textual representation gains a character.
+
+The evidence remains limited. Four positions are examples, not exhaustive
+coverage of all 361 intersections. The parser does not enforce board bounds.
+The local direct check avoided heavyweight imports, but was not itself
+preserved as a repository test or executed through the game environment.
+Finally, the inability to import the project test module demonstrates a
+validation obstacle, not that the source change caused the dependency
+failure.
+
+Useful next steps are to test every intersection on supported board sizes,
+check bounds at the board-aware layer, and separate pure coordinate
+conversion from environment initialization so these tests can run without
+starting the external engine. A full test run and an engine integration test
+should follow in an environment with the project's documented dependencies.
+
+\section{Conclusion}
+
+We analyzed and repaired a GTP coordinate decoder whose fixed two-character
+assumption excluded valid rows on a 19-by-19 Go board. A round-trip invariant
+and boundary-focused regression cases provide focused evidence for the
+conversion change, while missing dependencies prevent a project-level test
+claim. This small example shows how software construction research can make
+assumptions observable, define a precise behavioral property, and report
+validation limits alongside a repair.
+
+\section*{Artifact Availability}
+
+The project source and tests are available in the
+\href{https://github.com/google-deepmind/deepmind-research/tree/master/physics_planning_games}{DeepMind
+Research repository}. The changes discussed here are local working-tree
+changes and have not been committed or submitted upstream. The research
+program's accompanying case-study notes document the local validation steps
+and limitations.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{software-construction-case-study}
+
+\end{document}

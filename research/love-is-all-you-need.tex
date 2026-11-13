@@ -1,0 +1,235 @@
+\documentclass[sigconf,nonacm]{acmart}
+
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\setcopyright{none}
+
+\title{Love Is All You Need}
+\subtitle{AI Expressions, Love Languages, and an Ethics of Care}
+
+\author{Erick Oduniyi}
+
+\begin{abstract}
+AI Expressions opens with love as a guiding premise for making creative
+computing more humane and approachable. This essay asks what that premise
+can mean in system design without suggesting that a computational model
+feels, gives, or receives love. We bring two distinct resources into
+conversation: Gary Chapman's popular ``five love languages'' as optional
+prompts for reflecting on modes of communication, and bell hooks' account
+of love as an ethical practice involving care, knowledge, responsibility,
+respect, trust, and commitment. We argue that the first can inspire
+interaction questions but should not be treated as a universal or
+diagnostic taxonomy; the second offers a stronger basis for evaluating
+how systems affect people's agency and dignity. For AI Expressions, love
+should be a cross-cutting design commitment, not a fourth engine type or
+an entropy label. We propose a lightweight care-oriented interaction
+contract and a user-centered research question for evaluating it. The
+result is a framework for expressing care through accountable design
+choices while keeping human relationships and machine outputs distinct.
+\end{abstract}
+
+\keywords{AI Expressions, care, love languages, bell hooks, human-centered design, ethics}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+The AI Expressions project begins its introduction with a simple
+commitment: ``we start with love, always'' \cite{AIExpressions}. That
+opening is more than branding if it changes how computational tools are
+designed, explained, and evaluated. But it also raises a necessary
+boundary question: what does it mean to put love at the center of a
+computational practice without claiming that a model itself loves?
+
+This essay treats \emph{Love Is All You Need} as a design proposition, not
+a theory that one technique can satisfy every human need. We bring
+Chapman's popular five-language framework into conversation with bell
+hooks' \emph{All About Love: New Visions}. The frameworks serve different
+purposes. Chapman offers names for familiar ways people may express or
+recognize affection; hooks frames love as a deliberate ethical practice
+requiring more than a feeling \cite{Chapman1992,hooks2000}. Neither should
+be reduced to a software specification. Together, they help ask better
+questions about how digital systems communicate, attend, act, and respect
+boundaries.
+
+Our central claim is modest: AI Expressions can make love a human-centered
+design orientation by requiring care, agency, consent, transparency, and
+repair across its computational pipelines. This does not make an
+application loving, nor does it turn a user's preferences into a profile.
+It makes the people affected by a system part of the system's design
+responsibilities.
+
+\section{Two Different Vocabularies}
+
+\subsection{Love languages as reflective prompts}
+
+Chapman's framework names five familiar modes: words of affirmation,
+quality time, receiving gifts, acts of service, and physical touch
+\cite{Chapman1992}. Here we use these names as prompts for design
+reflection, not as fixed types of people or as instructions for an
+application to infer what a particular person needs.
+
+There is a reason for this caution. Peer-reviewed work has explicitly
+examined the validity assumptions of the five-language framework, from an
+early validity test to a later empirical reassessment
+\cite{EgbertPolk2006,PettLozanoVarga2023}. The existence of such studies
+does not settle every question about the framework, but it does counsel
+against presenting the categories as a proven, exhaustive psychological
+model. In this essay, people may use or reject the vocabulary for
+themselves; a system should not assign it to them.
+
+\subsection{bell hooks and love as ethical practice}
+
+In \emph{All About Love}, bell hooks develops an account of love grounded
+in intentional practice and ethical responsibility, not merely attraction
+or sentiment \cite{hooks2000}. Her discussion of care, respect,
+responsibility, knowledge, commitment, and trust gives AI Expressions a
+different kind of resource: not a set of interface channels, but a set of
+questions about how actions affect other people.
+
+The distinction is important. A polished sentence of affirmation cannot
+compensate for deceptive behavior; a helpful feature is not care if it
+silently overrides a person's choices. Nor can a checklist reproduce the
+relational depth of hooks' work. It can, however, make designers account
+for foreseeable effects and for their responsibility when a system fails.
+
+\section{From the Five Names to Design Questions}
+
+Table~\ref{tab:prompts} translates the five names into questions a design
+team might ask. The mapping is intentionally tentative. It does not claim
+that a human mode of love has a computational equivalent.
+
+\begin{table*}[t]
+  \caption{Love-language vocabulary as design prompts, not user categories.}
+  \label{tab:prompts}
+  \centering
+  \small
+  \begin{tabular}{p{0.16\textwidth} p{0.34\textwidth} p{0.34\textwidth}}
+    \toprule
+    Prompt & Design question & Boundary to preserve \\
+    \midrule
+    Words of affirmation & Is feedback specific, truthful, and encouraging without pretending to feel? & Do not use flattery, false intimacy, or fabricated praise to steer behavior. \\
+    Quality time & Can a person control the pace, context, and continuity of an interaction? & Do not confuse attention with maximizing time-on-platform or dependence. \\
+    Receiving gifts & Are useful outputs, creative artifacts, or resources offered in ways the person can accept or decline? & Avoid manipulative rewards, hidden costs, and unwanted data exchange. \\
+    Acts of service & Can the system reduce effort on a task the person has chosen? & Make actions legible, reversible where possible, and subject to user approval. \\
+    Physical touch & If an interface is embodied or haptic, how are consent and physical boundaries communicated? & Never treat embodiment as permission; provide explicit controls and opt-outs. \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+These are prompts for designers, not a recipe for simulating intimacy.
+For example, ``quality time'' in a digital tool should mean that the user
+can return to a task with continuity if they choose, not that the
+application tries to keep them engaged. ``Acts of service'' should mean
+helping with a user-selected goal, not taking consequential action
+without permission. The distinction between support and control is part
+of the ethical work.
+
+\section{Love Is Not an Engine Type}
+
+AI Expressions describes computational processes as synthesis, analysis,
+and transformation, and its Python notes associate these categories with
+increasing, decreasing, or preserving information entropy
+\cite{AIExpressions}. This is a useful invitation to ask what a pipeline
+does to information, but entropy claims require a defined state space,
+probability distribution, and measurement procedure. An operation that
+adds or removes fields from a data structure does not, by itself, prove
+that Shannon entropy has increased or decreased.
+
+Love should not be added as another engine kind, nor should it be
+identified with entropy, sentiment scores, or an affective label. Instead,
+care can be a cross-cutting design commitment that constrains how any
+engine is used:
+
+\begin{itemize}
+  \item A synthesis stage can offer possibilities without manufacturing
+  emotional certainty or pressuring a person to choose one.
+  \item An analysis stage can summarize only what is needed and disclose
+  uncertainty rather than reducing a person to an inferred profile.
+  \item A transformation stage can help revise or translate expression
+  while preserving the user's intent, indicating meaningful changes, and
+  leaving final authorship with the user.
+\end{itemize}
+
+Consider a person asking for help drafting a note of thanks. A synthesis
+stage might offer several phrasings. An analysis stage might ask which
+details the person wants included rather than infer the state of a
+relationship. A transformation stage might adjust tone at the person's
+request. Across all three, the person can inspect, edit, decline, or
+delete the result. The system can assist with expression; it cannot
+authenticate affection or replace the human act of giving thanks.
+
+\section{A Care-Oriented Interaction Contract}
+
+We propose that AI Expressions attach a small ``interaction contract'' to
+each user-facing pipeline. It would document:
+
+\begin{enumerate}
+  \item \textbf{Purpose:} whose goal the interaction serves and what the
+  system is meant to do.
+  \item \textbf{Consent and control:} what the user has chosen, what can
+  be declined, and which actions require confirmation.
+  \item \textbf{Data boundaries:} what information is collected, retained,
+  inferred, or shared, and why.
+  \item \textbf{Truthfulness:} what the system can and cannot know, and
+  how uncertainty or generated content is disclosed.
+  \item \textbf{Reversibility and repair:} how a person can undo an action,
+  correct an output, report harm, or reach a human decision-maker.
+  \item \textbf{Accessibility and respect:} how the interaction supports
+  different communication needs without forcing disclosure or conformity.
+\end{enumerate}
+
+This contract translates some of hooks' ethical concerns into design
+questions, while recognizing that a form cannot exhaust her account of
+love. It also offers a place to use the love-language prompts without
+turning them into classifications: a design review can ask whether an
+interaction is affirming, attentive, generous, useful, or embodied, then
+evaluate the risks and let users set their own boundaries.
+
+\section{Research Question and Evaluation}
+
+A first AI Expressions study could ask:
+
+\begin{quote}
+Can a care-oriented interaction contract improve users' perceived agency
+and respect, and make errors easier to correct, without increasing
+pressure to disclose, false intimacy, or dependence on the system?
+\end{quote}
+
+A small, consent-based co-design study could compare otherwise similar
+creative tasks with and without the contract's design review. Measures
+might include task completion, user-reported control and clarity,
+successful correction or undo, and reports of unwanted persuasion or
+emotional overreach. The study should not score whether a person is
+``loved,'' infer their love-language type, or treat engagement time as a
+proxy for care. Participants should be able to skip personal questions,
+withdraw, and inspect what data is retained.
+
+These measures would evaluate interaction properties, not love itself.
+The framework would need revision in response to participants' accounts,
+including disagreement about what felt respectful or helpful. Research
+ethics review and appropriate data protections would be required before
+recruiting participants.
+
+\section{Conclusion}
+
+For AI Expressions, ``love is all you need'' can be a useful provocation
+if it raises the standard of care in design rather than pretending that a
+model has human feelings. Chapman's five names can prompt reflection about
+communication, provided they remain optional and non-diagnostic. bell
+hooks' work directs attention toward the harder questions: whether
+systems act with respect and responsibility, whether they support agency,
+and whether designers remain accountable for their effects.
+
+Love is not an output label, an engagement metric, or a new operation in
+a pipeline. It is a commitment people can express through the choices,
+limits, and forms of repair built around computation. AI Expressions can
+contribute by making those commitments visible and testable while
+acknowledging what computation cannot be.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{love-is-all-you-need}
+
+\end{document}

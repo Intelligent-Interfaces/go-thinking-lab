@@ -1,0 +1,270 @@
+\documentclass[sigconf,nonacm]{acmart}
+
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\setcopyright{none}
+
+\title{After ``Attention Is All You Need''}
+\subtitle{A 2017--2025 Research Update and a Screened Catalogue of ``All You Need'' Titles}
+
+\author{Erick Oduniyi}
+
+\begin{abstract}
+This paper surveys selected developments in sequence modeling and related
+machine learning from 2017 through 2025, following the Transformer paper
+\emph{Attention Is All You Need}. The phrase ``all you need'' has since
+appeared in titles about attention mechanisms, network components, data,
+training, and other ideas. We distinguish these rhetorical titles from what
+their papers actually establish. A scoped arXiv title query returned 696
+records; we screened a subset for relevance to machine learning and
+computational architectures and present an annotated, non-exhaustive
+catalogue. The technical update groups work by its contribution: making
+attention more efficient, replacing or augmenting sequence mechanisms,
+introducing structured inductive biases, and changing data or training.
+These lines of work do not support a single universal replacement for
+Transformers. We then propose two connected research contributions: an
+evidence-linked architecture catalogue for AI Expressions, and a controlled
+small-board Go (weiqi) benchmark for studying spatial symmetry and sequence
+modeling. The paper closes by noting that \emph{CliffordNet: All You Need is
+Geometric Algebra} first appeared in 2026 and is therefore outside the
+review window.
+\end{abstract}
+
+\keywords{Transformers, attention, state-space models, geometric algebra, Go, literature review}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+The Transformer introduced in \emph{Attention Is All You Need} replaced
+recurrence and convolution in its sequence-to-sequence encoder and decoder
+with self-attention, while retaining feed-forward sublayers, residual
+connections, normalization, and positional representations
+\cite{vaswani2017attention}. Its title is memorable, but should not be read
+literally as a claim that attention is the only useful operation in every
+learning system.
+
+This update asks two bounded questions. What kinds of technical changes
+followed the 2017 Transformer, and what do papers with ``all you need'' in
+their titles actually contribute? The distinction matters: an efficient
+implementation of attention is not an attention-free model; a proposed
+drop-in replacement is not evidence that the whole field has adopted it;
+and a paper about data quality is not a new attention mechanism.
+
+We summarize representative developments from 2017--2025, annotate a
+screened set of title-pattern papers, and derive research questions for AI
+Expressions and the Go Thinking Lab. The goal is a source-grounded map for
+subsequent study, not a systematic review, benchmark, or ranking of model
+families.
+
+\section{Scope and Screening Method}
+
+We treated the review window as first public submission dates from 2017
+through 2025, inclusive. The initial discovery step queried the arXiv title
+field with \texttt{ti:"all you need"} over that period and returned 696
+records. The query is intentionally broad: it returns papers from unrelated
+fields as well as several different machine-learning topics. We manually
+selected title matches whose abstracts or metadata were relevant to
+machine learning, AI, computational architectures, or training practice,
+then checked the primary arXiv records for titles, dates, abstracts, and
+publication notes. Targeted searches for named mechanisms supplemented the
+title query for the technical overview.
+
+Table~\ref{tab:titles} is a screened sample, not the complete set of 696
+records and not an exhaustive catalogue of every publication database.
+Preprint status and publication notes are identified where useful. We do
+not infer quality, adoption, or generality from a title, an abstract, or a
+venue label. Statements about individual methods summarize the papers'
+own claims; this work does not independently reproduce their experiments.
+
+\section{Developments After the Original Transformer}
+
+\subsection{More efficient attention}
+
+Several influential methods retained attention while changing its
+implementation or approximation. Reformer uses locality-sensitive hashing
+attention and reversible residual layers to reduce sequence and activation
+memory costs \cite{Kitaev2020Reformer}. Performer approximates softmax
+attention with random features and provides linear-time and linear-space
+attention estimates under its stated assumptions
+\cite{Choromanski2021Performer}. FlashAttention takes a different route:
+it computes exact attention using IO-aware tiling to reduce data movement
+between GPU memory levels \cite{Dao2022FlashAttention}. The last example is
+important conceptually: a major efficiency advance need not replace the
+attention operation or change the model's high-level architecture.
+
+\subsection{Alternative and augmented sequence mechanisms}
+
+Mamba uses input-selective state-space layers and a hardware-aware
+parallel algorithm; its proposed architecture omits attention and MLP blocks
+\cite{Gu2023Mamba}. Mamba-2's structured state-space duality connects
+state-space models and attention through structured matrix
+decompositions, showing that the comparison is not simply between
+unrelated camps \cite{Dao2024TransformersSSMs}. Titans instead combines
+attention with a learned neural long-term memory; it is an example of
+augmentation rather than a clean attention replacement
+\cite{Behrouz2025Titans}. Its arXiv record was first submitted on
+December 31, 2024, despite the 2025 identifier.
+
+\subsection{Structured representations and memory}
+
+The Geometric Algebra Transformer (GATr) uses projective geometric algebra
+to represent geometric objects and is designed to be equivariant to
+three-dimensional Euclidean transformations. Its motivating domains
+include physical and robotic problems \cite{Brehmer2023GATr}. Tensor
+Product Attention (TPA), published as a 2025 NeurIPS Spotlight paper,
+factorizes query, key, and value representations to reduce key-value cache
+memory while remaining an attention-based architecture
+\cite{Zhang2025TPA}. The 2025 preprint \emph{Element-wise Attention Is All
+You Need} proposes an element-wise similarity and polynomial approximation
+for efficient sequence modeling; its preprint status should not be
+conflated with an independently established consensus
+\cite{Feng2025Elementwise}.
+
+\subsection{Data, training, and retrieval are also part of the story}
+
+Not every important change is an operator. \emph{Textbooks Are All You
+Need} presents Phi-1, a Transformer trained on a curated mixture that
+includes synthetic textbook-style material, making data composition a
+central part of the result \cite{Gunasekar2023Textbooks}. \emph{Copy Is All
+You Need} formulates text generation around retrieving and copying text
+segments rather than selecting only from a fixed token vocabulary
+\cite{Lan2023Copy}. These examples broaden the question from ``which
+attention?'' to what information a system can access and how its training
+signal is constructed.
+
+\section{A Screened Catalogue of Title Variants}
+
+The entries in Table~\ref{tab:titles} illustrate the range of claims
+carried by the title pattern. The titles are reproduced as bibliographic
+identifiers, while the descriptions deliberately state the narrower
+technical contribution visible in the cited paper.
+
+\begin{table*}[t]
+  \caption{Selected machine-learning and computational papers with ``all
+  you need'' title variants. This is a screened sample, not an exhaustive
+  list.}
+  \label{tab:titles}
+  \centering
+  \small
+  \begin{tabular}{p{0.07\textwidth} p{0.31\textwidth} p{0.45\textwidth} p{0.06\textwidth}}
+    \toprule
+    Year & Title & What the paper is about & Venue \\
+    \midrule
+    2017 & \emph{CNN Is All You Need} \cite{Chen2017CNN} & Position-aware convolutional sequence-to-sequence modeling; an early alternative to recurrent sequence models, not a Transformer result. & arXiv \\
+    2020 & \emph{ReZero is All You Need} \cite{Bachlechner2020ReZero} & Zero-initialized gates on residual connections to improve signal propagation and train deep networks. & arXiv \\
+    2020 & \emph{Hopfield Networks is All You Need} \cite{Ramsauer2021Hopfield} & Relates a modern Hopfield update rule to Transformer attention; it supplies a theoretical connection rather than replacing attention. & arXiv \\
+    2021 & \emph{Attention is Not All You Need: Pure Attention Loses Rank Doubly Exponentially with Depth} \cite{Dong2021PureAttention} & Proves rank collapse for pure attention without skip connections or MLPs; the assumptions are essential to interpreting the result. & arXiv \\
+    2021 & \emph{Not All Attention Is All You Need} \cite{Wu2021AttendOut} & Proposes AttendOut, a dropout method for self-attention-based pretrained language models. & arXiv \\
+    2022 & \emph{GMML is All you Need} \cite{Atito2022GMML} & Proposes group-masked model learning as a self-supervised pretraining method for vision Transformers. & arXiv \\
+    2023 & \emph{Textbooks Are All You Need} \cite{Gunasekar2023Textbooks} & Studies Phi-1 and the role of curated and synthetic training data; it remains a Transformer model. & arXiv \\
+    2023 & \emph{Copy Is All You Need} \cite{Lan2023Copy} & Explores retrieval and copying of text spans as a generation approach. & ICLR \\
+    2023 & \emph{Attention Is Not All You Need Anymore} \cite{Chen2023Extractors} & Proposes ``Extractors'' as self-attention replacements; treat performance and generality as the preprint's claims, not field-wide conclusions. & arXiv \\
+    2025 & \emph{Element-wise Attention Is All You Need} \cite{Feng2025Elementwise} & Proposes an element-wise attention mechanism with a polynomial approximation. & arXiv \\
+    2025 & \emph{Tensor Product Attention Is All You Need} \cite{Zhang2025TPA} & Factorizes attention representations to reduce inference-time KV-cache memory; NeurIPS 2025 Spotlight. & NeurIPS \\
+    2025 & \emph{Reinforcement Learning is all You Need} \cite{Lian2025RL} & A preprint study of reinforcement-learning-only training for a language model using a Countdown task; it is not an attention architecture. & arXiv \\
+    2025 & \emph{All You Need Is Synthetic Task Augmentation} \cite{Godin2025SyntheticTasks} & Studies synthetic auxiliary targets for multitask molecular property prediction with a Graph Transformer. & arXiv \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+The table exposes at least four distinct uses of the phrase: a component
+or architecture proposal, an analysis of attention, a training or data
+claim, and a retrieval or task-design approach. Some titles are broad
+editorial shorthand; their abstracts and assumptions are the appropriate
+unit of technical interpretation. For example, the rank-collapse theorem
+for pure attention does not show that ordinary Transformers collapse:
+the paper explicitly distinguishes architectures with skip connections
+and MLPs \cite{Dong2021PureAttention}. Conversely, a title proposing a
+drop-in replacement does not by itself establish that it is broadly
+superior \cite{Chen2023Extractors}.
+
+\section{Research Contributions for AI Expressions}
+
+AI Expressions could contribute a usable synthesis layer by turning this
+literature into evidence-linked, machine-readable architecture cards and
+interactive diagrams. Each card should record at least: the paper and
+version; task and modality; core operator; state, context, and memory
+representation; training objective; claimed time and memory complexity
+with the relevant variable definitions; symmetry or inductive bias;
+evaluation setting; publication status; and limitations. The card should
+distinguish author-reported results from reproduced results and proposed
+claims from established findings.
+
+This is a contribution in research communication and reproducibility, not
+a claim that a visualization creates a new architecture. AI Expressions'
+existing language about synthesis, analysis, transformation, and entropy
+could be made more scientifically useful by specifying the object whose
+entropy is measured, its distribution and conditioning, the estimator, and
+the experimental procedure. Until these are explicit, entropy labels are
+best treated as hypotheses or metaphors, not as measured properties of a
+model pipeline.
+
+A practical first deliverable is a small, cited catalogue covering the
+Transformer, Reformer, Performer, FlashAttention, Mamba, Mamba-2, Titans,
+GATr, and TPA. A companion visualization could let a reader compare
+operator, memory, complexity, assumptions, and evidence without implying
+that unlike evaluation results are directly comparable.
+
+\section{Research Contributions for the Go Thinking Lab}
+
+The game of Go (weiqi) offers a controlled setting for questions about
+spatial inductive bias, distinct from the Go programming language used to
+build tools. On a square board, the eight rotations and reflections form
+the dihedral symmetry group \(D_4\). A small-board study could ask whether
+models preserve policy predictions under these transformations and
+whether that property improves generalization to transformed positions.
+This would be a test of a specific symmetry and task, not a claim that
+three-dimensional geometric algebra transfers directly to Go.
+
+A feasible proposal is to fix a board size, ruleset, data source, and
+train/test split, then compare an attention baseline, a sequence-state
+baseline, and a model explicitly equivariant to \(D_4\). Keep parameter
+count, training data, and compute budgets as comparable as practical.
+Evaluate legal-move rate, next-move prediction, value prediction if
+included, performance on symmetry-transformed holdouts, and inference
+cost. Record the rules and transformation tests in a reproducible
+implementation; a small Go-language utility could manage fixtures and
+symmetry transforms independently of the model code.
+
+GATr is relevant as an example of geometry-aware architecture in
+three-dimensional domains, but its \(E(3)\) symmetry is not the symmetry
+group of a square Go board \cite{Brehmer2023GATr}. The useful connection
+is methodological: state the symmetry group, encode it explicitly, and
+measure equivariance. The Go board is a discrete lattice problem, so its
+appropriate baseline is a \(D_4\)-aware architecture rather than an
+unmodified geometric-algebra model.
+
+\section{Postscript: CliffordNet Is Outside the Review Window}
+
+\emph{CliffordNet: All You Need is Geometric Algebra} was first submitted
+to arXiv on January 11, 2026, after the 2017--2025 cutoff
+\cite{Ji2026CliffordNet}. It proposes a vision backbone based on Clifford
+geometric products and reports image-classification results. It is
+therefore noted as a post-window lead, not counted as a 2025 advancement.
+Its paper is a preprint, and its reported image results do not establish
+performance on Go. GATr, by contrast, is an in-window 2023 publication
+with a different architecture and geometric setting \cite{Brehmer2023GATr}.
+
+\section{Conclusion}
+
+From 2017 through 2025, research did not converge on a single universal
+answer to the question of what is ``all you need.'' It improved the
+efficiency of attention, explored state-space alternatives and hybrid
+memory, introduced structure for geometric tasks, and demonstrated the
+importance of data and training design. The title pattern is a useful
+discovery device, but not a taxonomy of evidence or a leaderboard.
+
+For AI Expressions, the near-term opportunity is a sourced catalogue that
+makes claims and evidence inspectable. For the Go Thinking Lab, it is a
+bounded symmetry benchmark that makes
+inductive-bias claims measurable. Together these projects can contribute
+an educational and empirical framework for comparing ideas without
+mistaking a memorable title for a universal result.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{after-attention-update}
+
+\end{document}

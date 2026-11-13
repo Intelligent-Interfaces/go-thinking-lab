@@ -1,0 +1,9 @@
+# Go build outputs
+/bin/
+/dist/
+*.test
+*.out
+
+# Editor and operating-system files
+.DS_Store
+.vscode/
