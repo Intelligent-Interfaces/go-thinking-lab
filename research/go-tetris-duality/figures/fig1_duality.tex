@@ -1,0 +1,286 @@
+% Figure 1: Topological Duality between Go and Tetris
+% Designed with Nature/Science publication aesthetics
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  font=\sffamily,
+  >=Stealth
+]
+
+% Define color palette
+\definecolor{SlateDark}{HTML}{0F172A}
+\definecolor{SlateMid}{HTML}{334155}
+\definecolor{SlateLight}{HTML}{64748B}
+\definecolor{CardBg}{HTML}{F8FAFC}
+\definecolor{CardBorder}{HTML}{CBD5E1}
+
+% Tetris Palette
+\definecolor{TetrisBg}{HTML}{0B1120}
+\definecolor{TetrisGrid}{HTML}{1E293B}
+\definecolor{TPurple}{HTML}{8B5CF6}
+\definecolor{TPurpleDark}{HTML}{6D28D9}
+\definecolor{TOrange}{HTML}{F59E0B}
+\definecolor{TOrangeDark}{HTML}{D97706}
+\definecolor{TCyan}{HTML}{06B6D4}
+\definecolor{TCyanDark}{HTML}{0891B2}
+\definecolor{TBlue}{HTML}{3B82F6}
+\definecolor{TBlueDark}{HTML}{1D4ED8}
+\definecolor{TRed}{HTML}{EF4444}
+\definecolor{TRedDark}{HTML}{B91C1C}
+
+% Go Palette
+\definecolor{GobanBg}{HTML}{FBF7EE}
+\definecolor{GobanGrid}{HTML}{8C7A6B}
+\definecolor{StoneBlack}{HTML}{1E2022}
+\definecolor{StoneWhite}{HTML}{F8FAFC}
+\definecolor{GoEmerald}{HTML}{059669}
+\definecolor{GoEmeraldBg}{HTML}{D1FAE5}
+\definecolor{GoRose}{HTML}{E11D48}
+
+% ==============================================================================
+% PANEL A: Polyomino Mechanics (Disassembly vs. Synthesis)
+% ==============================================================================
+\begin{scope}[shift={(0, 6.7)}]
+  % Subfigure label & Title with generous clearance
+  \node[font=\large\bfseries, anchor=north west] at (0.2, 6.4) {\textsf{a}};
+  \node[font=\bfseries\normalsize\color{SlateDark}, anchor=north west] at (0.7, 6.35) {Polyomino Mechanics and Topological Synthesis};
+
+  % --- Left Card: Tetris (Width 8.2cm, Height 5.6cm) ---
+  \fill[CardBg, draw=CardBorder, rounded corners=6pt, line width=0.8pt] (0.4, 0.0) rectangle (8.6, 5.6);
+  
+  % Header banner
+  \node[font=\footnotesize\bfseries\color{TBlueDark}, anchor=west] at (0.7, 5.15) {Tetris Pre-Assembled Packing};
+  \node[font=\scriptsize\bfseries\color{SlateMid}, anchor=east] at (8.3, 5.15) {Order $k=4$ (Fixed)};
+
+  % Tetris Well Frame
+  \begin{scope}[shift={(0.8, 0.7)}]
+    % Matrix background (8 cols x 9 rows, cell = 0.38cm)
+    \fill[TetrisBg, rounded corners=3pt] (0, 0) rectangle (3.04, 3.42);
+    \draw[TetrisGrid, line width=0.3pt] (0, 0) grid[step=0.38] (3.04, 3.42);
+    \draw[SlateLight, line width=0.8pt] (0, 3.42) -- (0, 0) -- (3.04, 0) -- (3.04, 3.42);
+
+    % Packed base blocks at bottom
+    \foreach \x/\y/\col/\dc in {
+      0/0/TBlue/TBlueDark, 0.38/0/TBlue/TBlueDark, 0.76/0/TCyan/TCyanDark, 
+      1.9/0/TOrange/TOrangeDark, 2.28/0/TOrange/TOrangeDark, 2.66/0/TOrange/TOrangeDark,
+      0/0.38/TBlue/TBlueDark, 2.28/0.38/TOrange/TOrangeDark, 2.66/0.38/TOrange/TOrangeDark%
+    } {
+      \fill[\col, rounded corners=1pt] (\x+0.03, \y+0.03) rectangle (\x+0.35, \y+0.35);
+      \draw[\dc, line width=0.4pt, rounded corners=1pt] (\x+0.03, \y+0.03) rectangle (\x+0.35, \y+0.35);
+    }
+
+    % Falling T-Tetromino
+    \begin{scope}[shift={(0.76, 1.9)}]
+      % Ghost footprint
+      \draw[TPurple!50, dashed, line width=0.6pt, rounded corners=1pt] (0.03, -1.11) rectangle (1.11, -0.79);
+      \draw[TPurple!50, dashed, line width=0.6pt, rounded corners=1pt] (0.41, -1.49) rectangle (0.73, -1.17);
+      % Motion trail
+      \fill[TPurple, opacity=0.08] (0, 0) rectangle (1.14, 0.38);
+      % T blocks
+      \foreach \bx/\by in {0/0.38, 0.38/0.38, 0.76/0.38, 0.38/0} {
+        \fill[TPurple, rounded corners=1.2pt] (\bx+0.03, \by+0.03) rectangle (\bx+0.35, \by+0.35);
+        \draw[TPurpleDark, line width=0.5pt, rounded corners=1.2pt] (\bx+0.03, \by+0.35) -- (\bx+0.35, \by+0.35) -- (\bx+0.35, \by+0.03);
+        \fill[white, opacity=0.3] (\bx+0.05, \by+0.20) rectangle (\bx+0.33, \by+0.32);
+      }
+    \end{scope}
+  \end{scope}
+
+  % Annotations beside the well
+  \begin{scope}[shift={(4.2, 0.7)}]
+    % Gravity Vector
+    \draw[-{Stealth[length=2.5mm]}, very thick, TBlueDark] (0.3, 3.4) -- (0.3, 2.3);
+    \node[anchor=west, font=\scriptsize\bfseries\color{TBlueDark}] at (0.45, 3.0) {$\vec{g} = -g\hat{y}$};
+    \node[anchor=west, font=\tiny\color{SlateMid}] at (0.45, 2.6) {Cartesian Fall};
+
+    % Rotational DOF
+    \draw[{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}, thick, SlateLight] (2.8, 3.0) arc[start angle=30, end angle=150, radius=0.5];
+    \node[anchor=south, font=\tiny\bfseries\color{SlateMid}] at (2.8, 3.15) {$\mathrm{SO}(2)$};
+    \node[anchor=north, font=\tiny\color{SlateMid}] at (2.8, 2.85) {$90^\circ$ Rot};
+
+    % Feature box
+    \node[draw=TBlue!30, fill=white, rounded corners=3pt, anchor=north west, font=\tiny, align=left, text width=3.7cm, inner sep=4pt] at (0.1, 2.0) {
+      $\bullet$ \textbf{Tile Set}: 7 one-sided tetrominoes\\
+      $\bullet$ \textbf{Kinetics}: Gravity-driven compaction\\
+      $\bullet$ \textbf{Goal}: Void minimization ($\min \phi$)
+    };
+  \end{scope}
+
+  % --- Right Card: Go (Width 8.2cm, Height 5.6cm) ---
+  \fill[CardBg, draw=CardBorder, rounded corners=6pt, line width=0.8pt] (9.0, 0.0) rectangle (17.2, 5.6);
+
+  % Header banner
+  \node[font=\footnotesize\bfseries\color{GoEmerald}, anchor=west] at (9.3, 5.15) {Go Incremental Synthesis};
+  \node[font=\scriptsize\bfseries\color{SlateMid}, anchor=east] at (16.9, 5.15) {Monomino $1 \times 1 \to k$};
+
+  % Sub-subpanel: Inefficient Dango vs Efficient Ponnuki
+  % 1. Dango (2x2 Dumpling)
+  \begin{scope}[shift={(9.4, 2.1)}]
+    % Mini Goban board
+    \fill[GobanBg, rounded corners=3pt, draw=GobanGrid!40, line width=0.5pt] (-0.3, -0.3) rectangle (2.1, 2.1);
+    \draw[GobanGrid, line width=0.4pt] (0, 0) grid[step=0.6] (1.8, 1.8);
+
+    % Stones (2x2 dango at (0.6, 0.6), (1.2, 0.6), (0.6, 1.2), (1.2, 1.2))
+    \foreach \x/\y in {0.6/0.6, 1.2/0.6, 0.6/1.2, 1.2/1.2} {
+      \shade[shading=ball, ball color=StoneBlack] (\x, \y) circle (0.22);
+      \fill[white, opacity=0.3] (\x-0.05, \y+0.07) circle (0.05);
+    }
+    % Highlight constrained liberties
+    \foreach \lx/\ly in {0/0.6, 0/1.2, 0.6/0, 1.2/0, 1.8/0.6, 1.8/1.2, 0.6/1.8, 1.2/1.8} {
+      \draw[GoRose, line width=0.7pt] (\lx, \ly) circle (0.08);
+    }
+    \node[anchor=north, font=\scriptsize\bfseries\color{SlateDark}] at (0.9, -0.35) {Dango ($2\times 2$)};
+    \node[anchor=north, font=\tiny\color{GoRose}, align=center] at (0.9, -0.65) {$\mathcal{R}_L = \frac{8}{4} = 2.0$\\ \textbf{Heavy / Inefficient}};
+  \end{scope}
+
+  % 2. Ponnuki (Diamond Tetromino)
+  \begin{scope}[shift={(12.6, 2.1)}]
+    % Mini Goban board
+    \fill[GobanBg, rounded corners=3pt, draw=GobanGrid!40, line width=0.5pt] (-0.3, -0.3) rectangle (2.1, 2.1);
+    \draw[GobanGrid, line width=0.4pt] (0, 0) grid[step=0.6] (1.8, 1.8);
+
+    % Center captured point
+    \draw[SlateLight, dashed, line width=0.5pt] (0.9, 0.9) circle (0.13);
+    \node[font=\tiny\color{SlateLight}] at (0.9, 0.9) {$\times$};
+
+    % Diamond white stones at (0.9, 1.5), (0.3, 0.9), (1.5, 0.9), (0.9, 0.3)
+    \foreach \x/\y in {0.9/1.5, 0.3/0.9, 1.5/0.9, 0.9/0.3} {
+      \shade[shading=ball, ball color=StoneWhite] (\x, \y) circle (0.22);
+      \draw[SlateMid, line width=0.4pt] (\x, \y) circle (0.22);
+      \fill[white, opacity=0.8] (\x-0.05, \y+0.07) circle (0.05);
+    }
+    % Radiative influence arrows
+    \foreach \ang in {0, 90, 180, 270} {
+      \draw[-{Stealth[length=1.8mm]}, GoEmerald, line width=0.9pt] 
+        (0.9, 0.9) ++(\ang:1.05) -- ++(\ang:0.32);
+    }
+    \node[anchor=north, font=\scriptsize\bfseries\color{SlateDark}] at (0.9, -0.35) {Ponnuki (4-Stone Ring)};
+    \node[anchor=north, font=\tiny\color{GoEmerald}, align=center] at (0.9, -0.65) {9 adj.\ empty (8 outer + 1 ctr)\\ \textbf{Disconnected Shape}};
+  \end{scope}
+
+  % Omnidirectional potential annotation
+  \begin{scope}[shift={(15.0, 1.5)}]
+    \node[draw=GoEmerald!40, fill=white, rounded corners=3pt, anchor=south west, font=\tiny, align=left, text width=1.8cm, inner sep=3pt] at (0, 0) {
+      $\bullet$ Isotropic field $\Phi(\vec{x})$\\
+      $\bullet$ Liberty max $\max |\mathcal{L}|$\\
+      $\bullet$ Spatial moyo
+    };
+  \end{scope}
+\end{scope}
+
+
+% ==============================================================================
+% PANEL B: Topological Inversion of Negative Space (Holes vs. Eyes)
+% ==============================================================================
+\begin{scope}[shift={(0, 0)}]
+  % Subfigure label & Title with generous clearance
+  \node[font=\large\bfseries, anchor=north west] at (0.2, 6.0) {\textsf{b}};
+  \node[font=\bfseries\normalsize\color{SlateDark}, anchor=north west] at (0.7, 5.95) {Contrasting Roles of Negative Space (Design Hypothesis)};
+
+  % --- Left Card: Tetris Hole (Width 8.2cm, Height 5.4cm) ---
+  \fill[CardBg, draw=CardBorder, rounded corners=6pt, line width=0.8pt] (0.4, 0.0) rectangle (8.6, 5.4);
+
+  % Header banner
+  \node[font=\footnotesize\bfseries\color{TRedDark}, anchor=west] at (0.7, 5.0) {Tetris Buried Holes};
+  \node[font=\scriptsize\bfseries\color{SlateMid}, anchor=east] at (8.3, 5.0) {Blocks Row Clear};
+
+  % Tetris Well with an enclosed hole
+  \begin{scope}[shift={(0.8, 1.8)}]
+    % Matrix well (7 cols x 4 rows, step = 0.45cm)
+    \fill[TetrisBg, rounded corners=3pt] (0, 0) rectangle (3.15, 1.8);
+    \draw[TetrisGrid, line width=0.3pt] (0, 0) grid[step=0.45] (3.15, 1.8);
+    \draw[SlateLight, line width=0.8pt] (0, 1.8) -- (0, 0) -- (3.15, 0) -- (3.15, 1.8);
+
+    % Solid row 0
+    \foreach \x in {0, 0.45, 0.90, 1.35, 1.80, 2.25, 2.70} {
+      \fill[TBlue, rounded corners=1pt] (\x+0.02, 0.02) rectangle (\x+0.43, 0.43);
+      \draw[TBlueDark, line width=0.3pt, rounded corners=1pt] (\x+0.02, 0.02) rectangle (\x+0.43, 0.43);
+    }
+    % Row 1 with HOLE at x=1.35
+    \foreach \x in {0, 0.45, 0.90, 1.80, 2.25, 2.70} {
+      \fill[TBlue, rounded corners=1pt] (\x+0.02, 0.47) rectangle (\x+0.43, 0.88);
+      \draw[TBlueDark, line width=0.3pt, rounded corners=1pt] (\x+0.02, 0.47) rectangle (\x+0.43, 0.88);
+    }
+    % Row 2 covering the hole
+    \foreach \x in {0.45, 0.90, 1.35, 1.80} {
+      \fill[TOrange, rounded corners=1pt] (\x+0.02, 0.92) rectangle (\x+0.43, 1.33);
+      \draw[TOrangeDark, line width=0.3pt, rounded corners=1pt] (\x+0.02, 0.92) rectangle (\x+0.43, 1.33);
+    }
+
+    % The trapped Hole indicator
+    \draw[TRed, line width=1.3pt, fill=TRed!20, rounded corners=1pt] (1.37, 0.47) rectangle (1.78, 0.88);
+    \node[font=\tiny\bfseries\color{TRedDark}] at (1.57, 0.67) {Void};
+
+    % Red pointer arrow with generous clearance
+    \draw[-{Stealth[length=2mm]}, very thick, TRed] (1.57, 1.85) -- (1.57, 1.42);
+    \node[anchor=south, font=\tiny\bfseries\color{TRedDark}] at (1.57, 1.85) {Buried Void};
+  \end{scope}
+
+  % Annotations beside the Tetris hole
+  \begin{scope}[shift={(4.0, 0.6)}]
+    \node[anchor=north west, font=\tiny, align=left, text width=4.5cm] at (0, 4.1) {
+      $\bullet$ \textbf{Incomplete Row}: $\rho = 6/7 < 1.0 \implies$ \textbf{No clear}\\[3pt]
+      $\bullet$ \textbf{Buried Matter}: Overlying blocks block access\\[3pt]
+      $\bullet$ \textbf{Terminal Failure}: $h_{\text{max}} \to H \implies$ \textbf{Game Over}
+    };
+    % Key principle badge
+    \node[draw=TRedDark, fill=TRed!10, rounded corners=3pt, font=\scriptsize\bfseries\color{TRedDark}, anchor=south west, align=center, inner sep=4pt] at (0, 0.1) {
+      Accessible columns = Clearable\\
+      \textbf{Buried Holes Block Clears}
+    };
+  \end{scope}
+
+
+  % --- Right Card: Go Eyes (Width 8.2cm, Height 5.4cm) ---
+  \fill[CardBg, draw=CardBorder, rounded corners=6pt, line width=0.8pt] (9.0, 0.0) rectangle (17.2, 5.4);
+
+  % Header banner
+  \node[font=\footnotesize\bfseries\color{GoEmerald}, anchor=west] at (9.3, 5.0) {Go Vital Eyes};
+  \node[font=\scriptsize\bfseries\color{SlateMid}, anchor=east] at (16.9, 5.0) {Two True Eyes (Sufficient)};
+
+  % Goban with a 2-eyed living group
+  \begin{scope}[shift={(9.3, 1.8)}]
+    % Goban background (6 cols x 4 rows, step = 0.55cm)
+    \fill[GobanBg, rounded corners=3pt, draw=GobanGrid!40, line width=0.5pt] (-0.25, -0.25) rectangle (3.55, 1.9);
+    \draw[GobanGrid, line width=0.4pt] (0, 0) grid[step=0.55] (3.3, 1.65);
+
+    % Stones forming a two-eye living dragon
+    % Eye 1 at (0.55, 0.55); Eye 2 at (2.2, 0.55)
+    \foreach \x/\y in {
+      0/0.55, 0.55/0, 1.1/0, 1.65/0, 2.2/0, 2.75/0, 3.3/0.55,
+      0/1.1, 0.55/1.1, 1.1/1.1, 1.65/1.1, 2.2/1.1, 2.75/1.1, 3.3/1.1,
+      1.1/0.55, 1.65/0.55, 2.75/0.55%
+    } {
+      \shade[shading=ball, ball color=StoneBlack] (\x, \y) circle (0.21);
+      \fill[white, opacity=0.3] (\x-0.05, \y+0.07) circle (0.05);
+    }
+
+    % Eye 1 Highlight
+    \draw[GoEmerald, line width=1.3pt, fill=GoEmeraldBg, fill opacity=0.75] (0.55, 0.55) circle (0.21);
+    \node[font=\scriptsize\bfseries\color{GoEmerald}] at (0.55, 0.55) {$E_1$};
+
+    % Eye 2 Highlight
+    \draw[GoEmerald, line width=1.3pt, fill=GoEmeraldBg, fill opacity=0.75] (2.2, 0.55) circle (0.21);
+    \node[font=\scriptsize\bfseries\color{GoEmerald}] at (2.2, 0.55) {$E_2$};
+
+    % Small suicide callout arrow
+    \draw[-{Stealth[length=1.8mm]}, thick, GoRose] (0.55, 1.85) -- (0.55, 0.82);
+    \node[anchor=south, font=\tiny\bfseries\color{GoRose}, align=center] at (0.55, 1.85) {Suicide at $E_1$};
+  \end{scope}
+
+  % Annotations beside the Go living group
+  \begin{scope}[shift={(12.9, 0.6)}]
+    \node[anchor=north west, font=\tiny, align=left, text width=4.2cm] at (0, 4.1) {
+      $\bullet$ \textbf{Two True Eyes}: Disjoint, non-falsifiable\\
+      \quad internal liberties ($\mathcal{E}_1 \cap \mathcal{E}_2 = \emptyset$)\\[3pt]
+      $\bullet$ \textbf{Suicide Rule}: Opponent cannot fill both\\[3pt]
+      $\bullet$ \textbf{Sufficient for Life}: Two true eyes $\implies$ alive
+    };
+    % Key principle badge
+    \node[draw=GoEmerald, fill=GoEmeraldBg, rounded corners=3pt, font=\scriptsize\bfseries\color{GoEmerald}, anchor=south west, align=center, inner sep=4pt] at (0, 0.1) {
+      Without eyes = Vulnerable\\
+      \textbf{Two True Eyes Sustain Life}
+    };
+  \end{scope}
+
+\end{scope}
+
+\end{tikzpicture}

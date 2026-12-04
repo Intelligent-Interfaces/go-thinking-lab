@@ -1,0 +1,276 @@
+% ==============================================================================
+% Exploratory Design Manuscript
+% Between Void and Matter: Contrasting Spatial Mechanics in Go and Tetris
+% as a Design Framework for Fluid-Interface Hybrid Games
+% ==============================================================================
+\documentclass[10pt, twocolumn]{article}
+
+% --- Layout & Geometry ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{a4paper, left=18mm, right=18mm, top=20mm, bottom=22mm, columnsep=6mm}
+\usepackage{microtype}
+\usepackage{ragged2e}
+
+% --- Typography ---
+\usepackage{times}
+\usepackage{helvet}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{cite}
+\usepackage[dvipsnames,svgnames,x11names]{xcolor}
+
+% --- Figures & TikZ ---
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, calc, shadows, chains, matrix}
+\usepackage{float}
+\usepackage{caption}
+
+\DeclareCaptionLabelFormat{naturefig}{\textbf{Fig. #2}}
+\DeclareCaptionLabelFormat{naturetab}{\textbf{Table #2}}
+\DeclareCaptionLabelSeparator{naturesep}{\textbf{ | }}
+\captionsetup{
+  font={small, sf},
+  labelfont={bf, sf},
+  labelsep=naturesep,
+  justification=justified,
+  singlelinecheck=false
+}
+\captionsetup[figure]{labelformat=naturefig}
+\captionsetup[table]{labelformat=naturetab}
+
+% --- Section Formatting ---
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\sffamily\RaggedRight}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\sffamily\RaggedRight}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\small\bfseries\sffamily\RaggedRight}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{13pt}{5pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3.5pt}
+\titlespacing*{\subsubsection}{0pt}{7pt}{2.5pt}
+
+% --- Hyperlinks ---
+\usepackage[colorlinks=true, linkcolor=NavyBlue, citecolor=NavyBlue, urlcolor=NavyBlue]{hyperref}
+
+% --- Headers & Footers ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\textcolor{gray}{Exploratory Design Paper $\cdot$ Go Thinking Lab}}
+\fancyhead[R]{\small\sffamily\textcolor{gray}{\thepage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancyfoot[C]{\scriptsize\sffamily\textcolor{gray}{Intelligent Interfaces Group $\cdot$ Between Void and Matter}}
+
+\setlength{\emergencystretch}{2em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% ==============================================================================
+% Document Metadata
+% ==============================================================================
+\title{%
+  {\huge\bfseries\sffamily Between Void and Matter}
+}
+
+\author{%
+  \textbf{\large\sffamily Intelligent Interfaces Group}
+}
+\date{}
+
+% ==============================================================================
+% Document Body
+% ==============================================================================
+\begin{document}
+
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \vspace*{-8mm}
+    \maketitle
+    \vspace{1mm}
+    \begingroup
+      \small\sffamily\justifying\noindent
+      \textbf{Go and Tetris are two of the most enduring spatial games played on rectangular lattices, yet they occupy starkly different design niches: Go is a turn-based two-player game of territorial encirclement, whereas Tetris is a real-time packing game driven by falling tiles. Rather than claiming a proved mathematical isomorphism between the two games, this exploratory design paper examines their structural contrasts as \emph{design hypotheses} for creating new fluid-interface games. We compare four axes—tile granularity (one-sided tetrominoes vs.\ monomino stones), clearing mechanics (1D row saturation vs.\ 2D liberty enclosure), spatial forces (Cartesian gravity vs.\ radiative board influence), and the role of negative space (buried holes vs.\ vital eyes)—while explicitly testing our central void-polarity hypothesis against counterexamples from both games (such as false eyes and seki in Go, and strategic wells and T-spin overhangs in Tetris). Grounded in these distinctions, we specify \emph{Capillary Tetromino-Go (v0.1)}, a small, testable $9\times 9$ hybrid ruleset with an explicit resolution order and edge-case invariants ready for prototype implementation and empirical playtesting. No hybrid implementation is claimed in this paper; the ruleset serves as a concrete specification for future work.}
+      \par
+    \endgroup
+    \vspace{6mm}
+  \end{@twocolumnfalse}
+]
+
+\section*{Introduction}
+\label{sec:intro}
+
+Discrete spatial games played on rectangular lattices $\mathcal{L} \subset \mathbb{Z}^2$ have long served as testbeds for combinatorial game theory, computational complexity, artificial intelligence, and cognitive science~\cite{conway1976numbers, berlekamp1982winning, silver2016mastering}. Among these, the ancient game of \textbf{Go} (weiqi) and Alexey Pajitnov's \textbf{Tetris} (1984) represent two of the most widely studied spatial game paradigms~\cite{pajitnov1984tetris, silver2017mastering}.
+
+Formally, the two games differ in nearly every structural dimension. Go is a two-player, zero-sum, complete-information game whose generalized decision problem is PSPACE-hard~\cite{lichtenstein1980go} and EXPTIME-complete under Japanese ko rules~\cite{robson1983complexity}. Tetris is typically a single-player real-time packing automaton whose offline optimization is NP-complete~\cite{demaine2003tetris} and whose worst-case tile sequences force eventual loss~\cite{burgiel1997how}.
+
+Despite these differences, players frequently describe an intuitive kinship between the two games: both foster deep spatial focus~\cite{csikszentmihalyi1990flow}, rapid visual chunking, and continuous tension between local shape quality and global board stability. This paper asks a focused design question: \emph{can a disciplined comparison of Go and Tetris—stated as explicit, falsifiable design hypotheses rather than an unproved mathematical duality—yield a small, testable hybrid ruleset for fluid-interface play?}
+
+% ------------------------------------------------------------------------------
+% Figure 1: Contrasting Spatial Mechanics
+% ------------------------------------------------------------------------------
+\begin{figure*}[t]
+  \centering
+  \input{figures/fig1_duality.tex}
+  \caption{\textbf{Design comparison of Go and Tetris on discrete cellular lattices.} \textbf{a}, Tile granularity: Tetris packs the 7 one-sided tetrominoes ($I, O, T, S, Z, J, L$) under downward gravity $\vec{g} = -g \hat{y}$. Go builds shapes incrementally from single stones ($1 \times 1$). A connected $2 \times 2$ \emph{dango} (4 stones, 8 liberties) is heavy and over-concentrated, whereas a \emph{ponnuki} (4 orthogonally disconnected stones surrounding a captured center) is adjacent to 9 empty intersections on an otherwise empty interior board (8 outer plus 1 shared center). \textbf{b}, Contrasting roles of negative space (design hypothesis): in Tetris, a buried empty cell (``hole'') blocks horizontal row completion and raises the effective stack floor. In Go, two disjoint true eyes are sufficient to guarantee unconditional life, though false eyes and seki show that void count alone is not an exact equivalence.}
+  \label{fig:duality}
+\end{figure*}
+
+\section*{Polyomino and Stone Geometry}
+\label{sec:polyominoes}
+
+A polyomino of order $k$ (a $k$-omino) is an orthogonally connected set of $k$ unit squares on the square lattice~\cite{golomb1994polyominoes}. Tetris and Go engage lattice geometry from opposing directions:
+
+\subsection*{Tetris: Packing One-Sided Tetrominoes}
+Tetris draws from the \textbf{seven one-sided tetrominoes} ($k = 4$)—shapes equivalent under planar rotation, yet distinct under mirror reflection:
+\begin{equation}
+  \mathcal{T}_{\text{1-sided}} = \{ I, O, T, S, Z, J, L \}.
+\end{equation}
+(By contrast, when reflections are also identified, there are only \emph{five} free tetrominoes, since $\{S, Z\}$ and $\{J, L\}$ collapse into chiral pairs~\cite{golomb1994polyominoes}.) Players translate and rotate these pre-formed tiles inside a bounded rectangular well $\mathcal{B} = \{ (x, y) \in \mathbb{Z}^2 \mid 0 \le x < W, \; 0 \le y < H \}$ to maintain low stack height and high horizontal packing density.
+
+\subsection*{Go: Incremental Synthesis from Monominoes}
+In Go, each move places a single stone $s \in \mathcal{L}$ ($k = 1$). Orthogonally adjacent stones of the same color form connected chains $\mathcal{C} \subset \mathcal{L}$ whose perimeter \textbf{liberties} determine capture:
+\begin{equation}
+\begin{split}
+  \mathcal{L}(\mathcal{C}) = \{ v \in \mathcal{L} \setminus \mathcal{C} \mid \exists u \in \mathcal{C}, \; & \|u - v\|_1 = 1 \\
+  & \land \sigma(v) = \emptyset \}.
+\end{split}
+  \label{eq:liberties}
+\end{equation}
+
+Several classic Go shapes illustrate how local lattice geometry affects efficiency (Fig.~\ref{fig:duality}a):
+\begin{itemize}[leftmargin=*]
+  \item \textbf{The Dango ($2 \times 2$ square tetromino)}: Four orthogonally connected stones in a $2\times 2$ block—geometrically identical to the Tetris $O$-piece—yield only 8 liberties on an otherwise empty interior board ($\mathcal{R}_L = 8/4 = 2.0$), making the shape heavy and inefficient.
+  \item \textbf{The Ponnuki (disconnected 4-stone ring)}: Four stones surrounding a captured center intersection are \emph{orthogonally disconnected} (four separate 1-stone chains rather than a connected tetromino). On an empty interior board, their adjacent empty intersections total \textbf{9} (8 outer intersections plus the 1 shared center intersection), giving broad four-way influence without clumping.
+  \item \textbf{The Empty Triangle ($L$-triomino)}: Three connected stones in an $L$-shape share an interior corner liberty and are widely taught as an example of local over-concentration.
+\end{itemize}
+
+\section*{Negative Space: Hypothesis and Counterexamples}
+\label{sec:negative_space}
+
+\begin{table*}[t]
+  \centering
+  \small\sffamily
+  \caption{\textbf{Structural design comparison between Tetris and Go (exploratory hypotheses, not a formal isomorphism).}}
+  \label{tab:comparison}
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{L{3.4cm} L{6.4cm} L{6.4cm}}
+    \toprule
+    \textbf{Dimension} & \textbf{Tetris} & \textbf{Go} \\
+    \midrule
+    \textbf{Primitive Element} & One-sided tetromino ($k=4$, 7 pieces) & Monomino stone ($k=1$) \\
+    \textbf{Shape Formation} & Packing pre-formed tiles into a well & Incremental synthesis of chains and networks \\
+    \textbf{Negative Space ($\emptyset$)} & Buried holes block clears (exceptions: wells, T-spins) & Two true eyes suffice for life (exceptions: false eyes, seki) \\
+    \textbf{Clearing Condition} & 1D row saturation ($\sum_{x} \mathbf{1}_{\text{occ}}(x,y) = W$) & 2D perimeter enclosure ($|\mathcal{L}(\mathcal{C})| = 0$) \\
+    \textbf{Post-Clear Dynamics} & Downward shift of overlying rows & Interior removal; vacated cells remain open \\
+    \textbf{Spatial Force Metaphor} & Downward Cartesian gravity ($\vec{g} = -g \hat{y}$) & Board-wide strategic influence (modeled heuristically) \\
+    \textbf{Temporal Cadence} & Continuous real-time gravity timer & Discrete alternating turns \\
+    \textbf{Complexity Results} & Offline optimization NP-complete~\cite{demaine2003tetris} & PSPACE-hard~\cite{lichtenstein1980go}; EXPTIME-complete w/ ko~\cite{robson1983complexity} \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+A compelling design contrast between Go and Tetris lies in how each game treats \textbf{negative space} (empty cells $\emptyset \subset \mathcal{L}$). Following the Go Thinking Lab's methodology, we state this contrast as a precise, testable \emph{design hypothesis} rather than a theorem, and then actively test it against counterexamples.
+
+\subsection*{The Void-Polarity Design Hypothesis}
+\emph{Hypothesis:} In standard play, enclosed empty cells tend to be \textbf{detrimental} in Tetris (blocking row clears) and \textbf{protective} in Go (supporting group survival).
+
+\paragraph{Tetris Buried Holes.}
+In Tetris, an empty cell $v = (x, y)$ beneath an occupied cell at $(x, y+1)$ is a \textbf{hole}, keeping row $y$ strictly below full occupancy:
+\begin{equation}
+  \sum_{x=0}^{W-1} \mathbf{1}_{\text{occupied}}(x, y) < W.
+\end{equation}
+Because pieces cannot pass through overlying blocks, holes persist until every row above them is cleared. While line clears \emph{reduce} stack height—so stack height $h_{\max}$ does \emph{not} rise monotonically—accumulated holes raise the effective floor of the stack and increase the risk of topping out ($h_{\max} \ge H$).
+
+\paragraph{Go Eyes and Unconditional Life.}
+In Go, a connected chain $\mathcal{C}$ is captured when $|\mathcal{L}(\mathcal{C})| = 0$. A naive formalization might claim that enclosing two disjoint empty regions is both necessary and sufficient for life. That biconditional is \emph{false}. Instead, a sound \textbf{sufficient} condition for unconditional life (under standard suicide prohibition) is that a single connected chain $\mathcal{C}$ encloses two disjoint \textbf{true eyes} $\mathcal{E}_1, \mathcal{E}_2$: single-intersection empty regions whose orthogonal neighbors all belong to $\mathcal{C}$ and whose surrounding boundary cannot be disconnected by opponent play at diagonal intersections:
+\begin{equation}
+  \bigl(\mathcal{E}_1, \mathcal{E}_2 \text{ are disjoint true eyes of } \mathcal{C}\bigr) \implies \text{Alive}(\mathcal{C}).
+  \label{eq:two_eyes}
+\end{equation}
+Because playing into either true eye leaves the other eye open as a liberty, neither move captures $\mathcal{C}$ and both are illegal suicides.
+
+\subsection*{Counterexamples to Strict Inversion}
+Active counterexample search shows why the void-polarity contrast is a useful \emph{design heuristic} rather than an exact mathematical inversion:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Go counterexamples:} (1)~\emph{False eyes} are enclosed empty intersections whose diagonal corners are controlled by the opponent, allowing the surrounding stones to be put into atari and captured despite enclosing multiple voids; (2)~\emph{dead eye shapes} (e.g., bulky five) enclose multiple connected empty intersections yet can be reduced to a single eye by a vital-point placement; (3)~\emph{seki} (mutual life) demonstrates that a group can live with zero or one eye, refuting necessity.
+  \item \textbf{Tetris counterexamples:} (1)~\emph{Dedicated well columns} are intentionally maintained vertical voids (often along the left or right wall) used to score four-line clears (Tetrises); (2)~\emph{T-spin overhangs} deliberately create temporary covered cavities that a rotated $T$-tetromino can enter and clear for bonus points.
+\end{itemize}
+Thus, negative space is not uniformly ``bad'' in Tetris or uniformly ``good'' in Go; rather, each game rewards \emph{controlled, accessible} voids and punishes \emph{unusable} ones.
+
+% ------------------------------------------------------------------------------
+% Figure 2: Clearing Mechanics & Hybrid Concept
+% ------------------------------------------------------------------------------
+\begin{figure*}[t]
+  \centering
+  \input{figures/fig2_annihilation.tex}
+  \caption{\textbf{Clearing mechanics and the proposed Capillary Tetromino-Go prototype concept.} \textbf{a}, Clearing contrasts: Tetris removes a 1D horizontal row when linear density reaches $\rho(y) = 1.0$, shifting overlying strata downward ($\Delta y = -1$). Go removes a 2D connected chain $\mathcal{C}$ when its orthogonal liberty set vanishes ($|\mathcal{L}(\mathcal{C})| = 0$), leaving open territory with no vertical collapse. \textbf{b}, Conceptual pipeline for the proposed $9 \times 9$ Capillary Tetromino-Go v0.1 prototype: (1) one-sided tetromino droplets; (2) dual placement options on a bounded $9 \times 9$ lattice; and (3) deterministic two-stage clearing (2D capture followed by 1D row collapse).}
+  \label{fig:annihilation}
+\end{figure*}
+
+\section*{Clearing Mechanics and Spatial Forces}
+\label{sec:annihilation}
+
+Both games feature discrete board-clearing transitions (Fig.~\ref{fig:annihilation}a), summarized as design contrasts in Table~\ref{tab:comparison}.
+
+\subsection*{1D Linear Saturation vs.\ 2D Perimeter Enclosure}
+In Tetris, clearing occurs along a 1D row when occupancy reaches unity:
+\begin{equation}
+  \rho(y) = \frac{1}{W} \sum_{x=0}^{W-1} \mathbf{1}_{\text{occupied}}(x, y) = 1.0,
+  \label{eq:tetris_clear}
+\end{equation}
+triggering a downward shift $\sigma(x, y' - 1) \leftarrow \sigma(x, y')$ for all $y' > y$. In Go, clearing occurs along a 2D boundary when $|\mathcal{L}(\mathcal{C})| = 0$, extracting $\mathcal{C}$ without shifting neighboring stones.
+
+\subsection*{Gravity vs.\ Heuristic Influence}
+Tetris imposes a literal downward force that creates an irreversible stacking order until rows clear. Go has no physical gravity; instead, players reason about board-wide \emph{influence} (\emph{moyo}), which can be modeled heuristically as a decaying potential field $\Phi(\vec{x}) = \sum_{i \in B} K(\|\vec{x} - \vec{x}_i\|_1) - \sum_{j \in W} K(\|\vec{x} - \vec{x}_j\|_1)$ with $K(r) = \exp(-r/\lambda)$. This potential is an illustrative design model rather than a rule of Go.
+
+\section*{A Small, Testable Hybrid Ruleset: Capillary Tetromino-Go (v0.1)}
+\label{sec:hybrid}
+
+Rather than leaving the synthesis conceptual, we specify a minimal, deterministic prototype ruleset (\textbf{v0.1}) designed to be implemented and unit-tested before any full fluid-physics rendering is added (Fig.~\ref{fig:annihilation}b):
+
+\begin{enumerate}[leftmargin=*, label=\arabic*.]
+  \item \textbf{Board and Players:} A bounded $9 \times 9$ grid $G = (V, E)$ with $1 \le x, y \le 9$ ($y=1$ bottom, $y=9$ top). Two players (\textbf{Black} and \textbf{White}) alternate turns.
+  \item \textbf{Deterministic Piece Queue:} Both players draw from a shared, seeded 7-bag queue of the seven one-sided tetrominoes $\{I, O, T, S, Z, J, L\}$, with the next 3 pieces visible to both players.
+  \item \textbf{Turn Action (Choose One):} On a turn, the active player either:
+    \begin{itemize}[leftmargin=1.2em]
+      \item \emph{Cascade Drop}: Rotates the active tetromino and drops it vertically from $y=9$ until it rests on $y=1$ or an occupied cell (all 4 cells must land in bounds on empty cells); or
+      \item \emph{Single-Stone Anchor}: Discards the active tetromino and places one monomino stone on any empty legal intersection (preserving tactical eye-making and capture plays).
+    \end{itemize}
+  \item \textbf{Deterministic Resolution Order:} After placement, the engine executes four atomic steps:
+    \begin{enumerate}[label=(\alph*), leftmargin=1.5em]
+      \item \emph{Opponent 2D capture:} Remove all opponent chains $\mathcal{C}$ with $|\mathcal{L}(\mathcal{C})| = 0$; award $+|\mathcal{C}|$ capture points to the mover.
+      \item \emph{Suicide check:} If any newly placed friendly chain still has $|\mathcal{L}(\mathcal{C})| = 0$ after step (a), the move is \emph{illegal} and rejected.
+      \item \emph{1D row saturation:} Simultaneously identify all rows $y$ with $\rho(y) = 1.0$ (counting both colors), clear them, award $+9$ line points per cleared row to the mover, and shift overlying rows downward.
+      \item \emph{Post-collapse capture:} Re-evaluate $|\mathcal{L}(\mathcal{C})| = 0$ for both colors (opponent first, then mover) to resolve any groups enclosed by the downward shift.
+    \end{enumerate}
+  \item \textbf{Termination and Scoring:} The game ends after two consecutive passes, when no legal move exists, or after 60 turns. Score is $\text{stones on board} + \text{capture points} + \text{line points}$.
+\end{enumerate}
+
+\subsection*{Testable Invariants for Prototype Verification}
+Any implementation of v0.1 should be verified against at least three concrete edge-case tests: (i)~a placement that simultaneously completes a full row and encloses an opponent chain must resolve capture before row collapse (step 4a before 4c); (ii)~a cascade drop whose resulting chain has zero liberties without capturing an opponent must be rejected as illegal suicide (step 4b); and (iii)~a downward shift after a row clear that seals a previously open group must trigger post-collapse capture deterministically (step 4d).
+
+\section*{Discussion and Limitations}
+\label{sec:discussion}
+
+Reframing the Go--Tetris comparison as an exploratory design study clarifies what the analogy can and cannot support. It does not establish a formal mathematical duality between the two games, and counterexamples quickly refute naive claims such as ``all voids in Tetris are fatal'' or ``two enclosed voids are equivalent to life in Go.'' What survives scrutiny is a productive design tension: combining 1D row compaction with 2D liberty enclosure creates immediate trade-offs between filling horizontal lines and preserving internal eyes.
+
+This manuscript is intentionally limited to conceptual framing and ruleset specification. Empirical playtesting—measuring whether players actually experience meaningful tension between row clearing and eye preservation on $9\times 9$, or whether one mechanic dominates the other—remains future work.
+
+\section*{Implementation Status and Availability}
+No implementation or automated test suite for \emph{Capillary Tetromino-Go} is included in this repository directory, and none is claimed here. A separate standard Droplet Go board exists in the portfolio web application (\url{https://erick-iig.web.app/}), but the hybrid v0.1 ruleset specified above is currently a design blueprint awaiting prototype implementation and testing in the Go Thinking Lab.
+
+\section*{Author Contributions}
+The Intelligent Interfaces Group conceived the design comparison, corrected the geometric and ruleset formulations, designed the figures, and wrote the manuscript.
+
+\section*{Competing Interests}
+The authors declare no competing interests.
+
+% ==============================================================================
+% References (compiled via BibTeX from references.bib)
+% ==============================================================================
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}
