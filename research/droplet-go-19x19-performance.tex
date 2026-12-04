@@ -1,0 +1,225 @@
+\documentclass[sigconf,nonacm]{acmart}
+
+\usepackage[T1]{fontenc}
+\usepackage{array}
+
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\setcopyright{none}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\setlength{\emergencystretch}{2.5em}
+
+\title{Why a 19-by-19 Web Go Board Slows Down}
+\subtitle{Static Analysis, Compiler Verification, and a Profiling Protocol for Droplet Go}
+
+\author{Erick Oduniyi}
+
+\begin{abstract}
+Interactive web board games that feel instantaneous on small grids can degrade
+at full tournament size. In the Svelte-based Droplet Go interface, rapid play
+on a 19-by-19 board ($N^2 = 361$ intersections) feels noticeably slower on
+desktop browsers than on mobile phones. We conduct a bounded static analysis of
+\texttt{DropletGoBoard.svelte} and \texttt{goGameStore.ts}, verified against
+Svelte~5's compiled client output. Crucially, compiler inspection refutes an
+initial hypothesis: although the template declares a per-cell legality
+expression, Svelte~5 compiles it to a lazy derived signal evaluated only for
+the single hovered empty intersection, not all 361 cells. Three narrower
+candidate bottlenecks remain: (1)~monolithic store emissions from pointer hover
+and an unconditional 400\,ms cleanup timer that repeatedly recompute
+\texttt{capillaryBridges} across 361 intersections and dirty per-cell signals;
+(2)~main-thread AI evaluation that clones the board twice per candidate move;
+and (3)~potential browser- and GPU-dependent compositing costs from
+\texttt{backdrop-filter} over animated scenes and per-line SVG drop shadows.
+Because no runtime traces have yet been collected on either desktop or mobile,
+we present these strictly as testable hypotheses, outline proportional
+mitigations, and define a two-device profiling protocol to establish the true
+bottlenecks empirically.
+\end{abstract}
+
+\keywords{web performance, reactive UI, Svelte 5, Go, 19-by-19 board, profiling}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+An interactive Go board that responds smoothly on $5\times 5$ or $9\times 9$
+grids can become sluggish on a $19\times 19$ board, where the number of
+intersections increases roughly $4.46\times$ over $9\times 9$ ($81 \to 361$)
+and $14.44\times$ over $5\times 5$ ($25 \to 361$). In the Droplet Go interface
+of \texttt{portfolio-app}, rapid $19\times 19$ play slows down noticeably on
+desktop, whereas mobile phones appear to handle the same board size and pace
+more smoothly.
+
+This short paper records a pre-experimental static performance analysis without
+modifying production code. We inspect the Svelte~5 component, reactive store,
+AI heuristic, and rendering layers; cross-check reactive behavior against the
+compiled client JavaScript; propose targeted mitigations; and specify a
+controlled desktop-and-mobile profiling protocol. Every performance explanation
+here is a source-grounded hypothesis, not a measured conclusion.
+
+\section{System Overview}
+
+Droplet Go is implemented in \texttt{DropletGoBoard.svelte} and backed by a
+single Svelte writable store (\texttt{goGameStore.ts}). The board is stored as
+an $N \times N$ array (\texttt{BoardCell[][]}) for
+$N \in \{5, 7, 9, 13, 19\}$. A derived store (\texttt{capillaryBridges}) scans
+the board to generate SVG line segments between orthogonally adjacent friendly
+stones. The board sits inside a translucent surface (\texttt{.goban-surface})
+layered above a selectable ambient scene (\texttt{ocean}, \texttt{autumn}, or
+\texttt{winter}).
+
+\section{Candidate Bottlenecks}
+
+Table~\ref{tab:bottlenecks} summarizes the candidate bottlenecks identified
+through source inspection and Svelte~5 compiler verification.
+
+\begin{table*}[t]
+  \caption{Candidate performance bottlenecks in \texttt{DropletGoBoard.svelte}
+  and \texttt{goGameStore.ts} on a $19\times 19$ board ($N^2 = 361$), verified
+  against Svelte~5 compiled output. All desktop--mobile differences are
+  hypotheses pending two-device profiling.}
+  \label{tab:bottlenecks}
+  \centering
+  \small
+  \begin{tabular}{L{3.2cm} L{3.1cm} L{4.6cm} L{4.3cm}}
+    \toprule
+    Candidate & Trigger & Verified Static Cost & Desktop vs.\ Mobile Hypothesis \\
+    \midrule
+    Store-wide hover \& idle timer churn &
+      Pointer \texttt{mouseenter}/\allowbreak\texttt{mouseleave}; 400\,ms
+      \texttt{setInterval} &
+      Re-runs \texttt{capillaryBridges} ($361$ cells) and dirties $361$
+      cell/hover signals; lazy \texttt{isLegalMove} runs at most once (hovered
+      cell only) &
+      Desktop fires continuous hover events that touch generally does not; both
+      hit the 400\,ms timer \\
+    Main-thread AI heuristic evaluation &
+      Each AI move in \texttt{vs-ai} mode &
+      Double \texttt{cloneBoard} + repeated neighbor BFS per empty cell
+      ($\sim 600$ clones/move early on $19\times 19$) &
+      Isolated to \texttt{vs-ai}; varies with single-thread JS engine speed \\
+    Blur \& per-line SVG drop shadows &
+      Frames during background animation or board updates &
+      \texttt{backdrop-filter: blur(8px)} above animated scenes; per-line SVG
+      \texttt{drop-shadow} on bridges &
+      Browser- and GPU-dependent; desktop board covers a larger pixel area \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\subsection{Monolithic Store Churn (and a Refuted Hypothesis)}
+
+Each cell in the nested $N \times N$ template loop declares:
+\begin{quote}
+\footnotesize\ttfamily
+\{@const isCurrentLegal = !cell \&\&\\
+\hspace*{1em}isLegalMove(x, y, \$goGameStore.turn,\\
+\hspace*{1em}\$goGameStore.board, \$goGameStore.koPoint)\}
+\end{quote}
+A naive reading of the template suggests that every store emission evaluates
+\texttt{isLegalMove}—which clones the board and runs a string-keyed BFS
+(\texttt{findGroup})—across all empty cells. Inspecting the client code emitted
+by \texttt{svelte/compiler} refutes that assumption: Svelte~5 compiles
+\texttt{isCurrentLegal} into a lazy \texttt{\$.derived} signal that is read
+only after \texttt{\$.get(isHovered)} evaluates to true inside the ghost-stone
+branch. Consequently, \texttt{isLegalMove} executes at most \emph{once} per
+store update (for the single hovered empty intersection), not 361 times.
+
+Nevertheless, two sources of unnecessary store churn remain:
+\begin{itemize}
+  \item \textbf{Global hover state:} Pointer crossings call
+    \code{setHoverCoord(null)} and \code{setHoverCoord(\{x, y\})}, emitting two
+    full \code{goGameStore} updates per cell.
+  \item \textbf{400\,ms cleanup timer:} \code{cleanOldEvaporations()} calls
+    \code{update} every 400\,ms and returns a fresh store object even when
+    \code{evaporatingStones} is empty.
+\end{itemize}
+Every emission from either source forces \code{capillaryBridges} to rescan all
+361 intersections and allocate a fresh bridge array (re-reconciling the unkeyed
+SVG \code{\{\#each\}} loop), dirties 361 lightweight \code{cell} and
+\code{isHovered} signals (plus \code{isAtari}/\code{isLast} on occupied cells),
+and re-runs \code{isLegalMove} once if a cell is hovered. Because touch devices
+rarely emit continuous hover events, store churn during rapid pointer movement
+is a plausible—though unmeasured—contributor to the desktop--mobile gap.
+
+\subsection{Main-Thread AI Allocation Overhead}
+
+In \code{vs-ai} mode, the AI iterates over every empty intersection on the main
+thread and calls both \code{isLegalMove} and \code{evaluateMoveHeuristic}. Each
+candidate move clones the board twice, runs \code{findGroup} on adjacent
+opponent groups twice (once for captures, once for atari), and recomputes
+\code{getStarPoints} inside the loop. On an early $19\times 19$ board with
+$\sim 300$ empty cells, a single AI response performs $\sim 600$ synchronous
+board clones. If desktop pauses occur specifically when the AI responds, this
+loop is a primary suspect.
+
+\subsection{Candidate Rendering and Compositing Costs}
+
+Two CSS/SVG effects are candidates for rendering overhead, though their actual
+cost depends strongly on browser engine, compositor caching, and GPU driver:
+\begin{itemize}
+  \item \textbf{Backdrop blur:} The \code{.goban-surface} board uses
+    \code{backdrop-filter: blur(8px)} above animated scenes (oceanic caustics,
+    drifting leaves, or twelve CSS-animated snowflakes), spanning up to
+    $590\times 590$ CSS pixels on desktop. Whether the compositor re-blurs that
+    region every frame must be measured rather than assumed.
+  \item \textbf{Per-line SVG filters:} Each \code{.capillary-bridge} line sets
+    \code{filter: drop-shadow(...)}. Bridge count grows with stone density on
+    $19\times 19$; whether the browser batches or evaluates those filter passes
+    separately is engine- and GPU-dependent.
+\end{itemize}
+The static \code{winter-moon.jpg} backdrop photo itself is unlikely to add
+per-frame cost; any difference between \code{ocean} and \code{winter} is more
+likely tied to their animated layers.
+
+\section{Proposed Mitigations}
+
+Pending confirmation from profiling, each candidate admits a low-risk fix:
+\begin{enumerate}
+  \item \textbf{Decouple hover and idle cleanup from the game store.} Move
+    \code{hoverCoord} to local component \code{\$state}, short-circuit
+    \code{cleanOldEvaporations} when \code{evaporatingStones} is empty or
+    unchanged (or replace the interval with a capture-triggered timeout), and
+    memoize \code{capillaryBridges} by board reference rather than full store
+    identity.
+  \item \textbf{Reduce AI allocations before adding a Worker.} Combine legality
+    and heuristic scoring into a single pass over a reusable flat
+    \code{Uint8Array} with temporary in-place placement and undo, hoisting
+    \code{getStarPoints} outside the loop. Offload AI to a Web Worker if traces
+    still show main-thread stalls or if multi-ply search is added later.
+  \item \textbf{Simplify filters only if paint/composite dominates.} Group
+    bridge lines under a single \code{<g>} with one shared \code{drop-shadow}
+    (or omit bridge shadows on $19\times 19$), add
+    \code{contain: layout style paint} to \code{.goban-surface}, and consider a
+    lightweight $19\times 19$ mode that relaxes \code{backdrop-filter}.
+\end{enumerate}
+
+\section{Two-Device Profiling Protocol}
+
+Record paired traces on \emph{both} desktop (DevTools / Web Inspector) and
+remote-inspected mobile on $19\times 19$ across four conditions:
+\begin{enumerate}
+  \item \textbf{Hover vs.\ tap (2-player, empty, 3\,s):} Sweep the desktop
+    pointer briskly without clicking; compare scripting time in
+    \code{capillaryBridges} and signals against mobile.
+  \item \textbf{Idle baseline (2-player, empty, 3\,s):} Check for periodic
+    400\,ms spikes from \code{cleanOldEvaporations} on both devices.
+  \item \textbf{2-player vs.\ \code{vs-ai}:} Play rapid moves and measure
+    post-click main-thread tasks in \code{evaluateMoveHeuristic}.
+  \item \textbf{Scene and filter toggles (half-full $19\times 19$):} Compare
+    \code{ocean} vs.\ \code{winter}, and toggle \code{backdrop-filter} and
+    \code{drop-shadow} to isolate paint/compositing costs.
+\end{enumerate}
+
+\section{Limitations}
+
+No CPU flamegraphs, allocation profiles, or GPU frame timelines have been
+recorded yet on either desktop or mobile. The relative weight of store churn,
+AI evaluation, and compositing—and the cause of the desktop--mobile gap—remain
+open until Section~5 traces are collected.
+
+\end{document}
