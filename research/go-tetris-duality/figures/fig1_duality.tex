@@ -131,26 +131,26 @@
     \node[anchor=north, font=\tiny\color{GoRose}, align=center] at (0.9, -0.65) {$\mathcal{R}_L = \frac{8}{4} = 2.0$\\ \textbf{Heavy / Inefficient}};
   \end{scope}
 
-  % 2. Ponnuki (Diamond Tetromino)
+  % 2. Ponnuki (Disconnected 4-Stone Ring on Grid Intersections)
   \begin{scope}[shift={(12.6, 2.1)}]
-    % Mini Goban board
+    % Mini Goban board (5x5 intersections: 0, 0.45, 0.9, 1.35, 1.8)
     \fill[GobanBg, rounded corners=3pt, draw=GobanGrid!40, line width=0.5pt] (-0.3, -0.3) rectangle (2.1, 2.1);
-    \draw[GobanGrid, line width=0.4pt] (0, 0) grid[step=0.6] (1.8, 1.8);
+    \draw[GobanGrid, line width=0.4pt] (0, 0) grid[step=0.45] (1.8, 1.8);
 
-    % Center captured point
-    \draw[SlateLight, dashed, line width=0.5pt] (0.9, 0.9) circle (0.13);
+    % Center captured intersection at (0.9, 0.9)
+    \draw[SlateLight, dashed, line width=0.5pt] (0.9, 0.9) circle (0.12);
     \node[font=\tiny\color{SlateLight}] at (0.9, 0.9) {$\times$};
 
-    % Diamond white stones at (0.9, 1.5), (0.3, 0.9), (1.5, 0.9), (0.9, 0.3)
-    \foreach \x/\y in {0.9/1.5, 0.3/0.9, 1.5/0.9, 0.9/0.3} {
-      \shade[shading=ball, ball color=StoneWhite] (\x, \y) circle (0.22);
-      \draw[SlateMid, line width=0.4pt] (\x, \y) circle (0.22);
-      \fill[white, opacity=0.8] (\x-0.05, \y+0.07) circle (0.05);
+    % Four orthogonally disconnected white stones ON intersections
+    \foreach \x/\y in {0.9/1.35, 0.45/0.9, 1.35/0.9, 0.9/0.45} {
+      \shade[shading=ball, ball color=StoneWhite] (\x, \y) circle (0.18);
+      \draw[SlateMid, line width=0.4pt] (\x, \y) circle (0.18);
+      \fill[white, opacity=0.8] (\x-0.04, \y+0.06) circle (0.04);
     }
-    % Radiative influence arrows
+    % Radiative influence arrows from outer perimeter
     \foreach \ang in {0, 90, 180, 270} {
       \draw[-{Stealth[length=1.8mm]}, GoEmerald, line width=0.9pt] 
-        (0.9, 0.9) ++(\ang:1.05) -- ++(\ang:0.32);
+        (0.9, 0.9) ++(\ang:0.78) -- ++(\ang:0.28);
     }
     \node[anchor=north, font=\scriptsize\bfseries\color{SlateDark}] at (0.9, -0.35) {Ponnuki (4-Stone Ring)};
     \node[anchor=north, font=\tiny\color{GoEmerald}, align=center] at (0.9, -0.65) {9 adj.\ empty (8 outer + 1 ctr)\\ \textbf{Disconnected Shape}};

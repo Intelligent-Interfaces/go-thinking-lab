@@ -98,7 +98,7 @@
   \end{@twocolumnfalse}
 ]
 
-\section*{Introduction}
+\section{Introduction}
 \label{sec:intro}
 
 Discrete spatial games played on rectangular lattices $\mathcal{L} \subset \mathbb{Z}^2$ have long served as testbeds for combinatorial game theory, computational complexity, artificial intelligence, and cognitive science~\cite{conway1976numbers, berlekamp1982winning, silver2016mastering}. Among these, the ancient game of \textbf{Go} (weiqi) and Alexey Pajitnov's \textbf{Tetris} (1984) represent two of the most widely studied spatial game paradigms~\cite{pajitnov1984tetris, silver2017mastering}.
@@ -117,19 +117,19 @@ Despite these differences, players frequently describe an intuitive kinship betw
   \label{fig:duality}
 \end{figure*}
 
-\section*{Polyomino and Stone Geometry}
+\section{Polyomino and Stone Geometry}
 \label{sec:polyominoes}
 
 A polyomino of order $k$ (a $k$-omino) is an orthogonally connected set of $k$ unit squares on the square lattice~\cite{golomb1994polyominoes}. Tetris and Go engage lattice geometry from opposing directions:
 
-\subsection*{Tetris: Packing One-Sided Tetrominoes}
+\subsection{Tetris: Packing One-Sided Tetrominoes}
 Tetris draws from the \textbf{seven one-sided tetrominoes} ($k = 4$)—shapes equivalent under planar rotation, yet distinct under mirror reflection:
 \begin{equation}
   \mathcal{T}_{\text{1-sided}} = \{ I, O, T, S, Z, J, L \}.
 \end{equation}
 (By contrast, when reflections are also identified, there are only \emph{five} free tetrominoes, since $\{S, Z\}$ and $\{J, L\}$ collapse into chiral pairs~\cite{golomb1994polyominoes}.) Players translate and rotate these pre-formed tiles inside a bounded rectangular well $\mathcal{B} = \{ (x, y) \in \mathbb{Z}^2 \mid 0 \le x < W, \; 0 \le y < H \}$ to maintain low stack height and high horizontal packing density.
 
-\subsection*{Go: Incremental Synthesis from Monominoes}
+\subsection{Go: Incremental Synthesis from Monominoes}
 In Go, each move places a single stone $s \in \mathcal{L}$ ($k = 1$). Orthogonally adjacent stones of the same color form connected chains $\mathcal{C} \subset \mathcal{L}$ whose perimeter \textbf{liberties} determine capture:
 \begin{equation}
 \begin{split}
@@ -146,7 +146,7 @@ Several classic Go shapes illustrate how local lattice geometry affects efficien
   \item \textbf{The Empty Triangle ($L$-triomino)}: Three connected stones in an $L$-shape share an interior corner liberty and are widely taught as an example of local over-concentration.
 \end{itemize}
 
-\section*{Negative Space: Hypothesis and Counterexamples}
+\section{Negative Space}
 \label{sec:negative_space}
 
 \begin{table*}[t]
@@ -173,15 +173,15 @@ Several classic Go shapes illustrate how local lattice geometry affects efficien
 
 A compelling design contrast between Go and Tetris lies in how each game treats \textbf{negative space} (empty cells $\emptyset \subset \mathcal{L}$). Following the Go Thinking Lab's methodology, we state this contrast as a precise, testable \emph{design hypothesis} rather than a theorem, and then actively test it against counterexamples.
 
-\subsection*{The Void-Polarity Design Hypothesis}
-\emph{Hypothesis:} In standard play, enclosed empty cells tend to be \textbf{detrimental} in Tetris (blocking row clears) and \textbf{protective} in Go (supporting group survival).
+\subsection{The Void-Polarity Design Hypothesis}
+\emph{Operational Hypothesis:} On sampled midgame positions, enclosed voids exhibit opposing associations with survival outcomes in the two games: (i)~in Tetris, across a fixed sample of board states evaluated under a fixed placement policy, higher buried-hole count correlates with fewer remaining turns until top-out; and (ii)~in Go, across a fixed sample of local life-and-death positions, connected chains already enclosing two disjoint true eyes achieve $100\%$ unconditional survival (even under consecutive opponent moves), whereas chains lacking two existing true eyes show strictly lower unconditional survival rates (though some still live under alternating play by making eyes later or entering seki).
 
 \paragraph{Tetris Buried Holes.}
 In Tetris, an empty cell $v = (x, y)$ beneath an occupied cell at $(x, y+1)$ is a \textbf{hole}, keeping row $y$ strictly below full occupancy:
 \begin{equation}
   \sum_{x=0}^{W-1} \mathbf{1}_{\text{occupied}}(x, y) < W.
 \end{equation}
-Because pieces cannot pass through overlying blocks, holes persist until every row above them is cleared. While line clears \emph{reduce} stack height—so stack height $h_{\max}$ does \emph{not} rise monotonically—accumulated holes raise the effective floor of the stack and increase the risk of topping out ($h_{\max} \ge H$).
+Because pieces cannot pass through overlying blocks, a buried hole cannot be filled directly from above until its obstructing row(s) are cleared (clearing an obstructing row can expose the hole even while higher rows remain). While line clears \emph{reduce} stack height—so $h_{\max}$ does \emph{not} rise monotonically—accumulated holes raise the effective stack floor and increase the risk of topping out ($h_{\max} \ge H$).
 
 \paragraph{Go Eyes and Unconditional Life.}
 In Go, a connected chain $\mathcal{C}$ is captured when $|\mathcal{L}(\mathcal{C})| = 0$. A naive formalization might claim that enclosing two disjoint empty regions is both necessary and sufficient for life. That biconditional is \emph{false}. Instead, a sound \textbf{sufficient} condition for unconditional life (under standard suicide prohibition) is that a single connected chain $\mathcal{C}$ encloses two disjoint \textbf{true eyes} $\mathcal{E}_1, \mathcal{E}_2$: single-intersection empty regions whose orthogonal neighbors all belong to $\mathcal{C}$ and whose surrounding boundary cannot be disconnected by opponent play at diagonal intersections:
@@ -191,7 +191,7 @@ In Go, a connected chain $\mathcal{C}$ is captured when $|\mathcal{L}(\mathcal{C
 \end{equation}
 Because playing into either true eye leaves the other eye open as a liberty, neither move captures $\mathcal{C}$ and both are illegal suicides.
 
-\subsection*{Counterexamples to Strict Inversion}
+\subsection{Counterexamples to Strict Inversion}
 Active counterexample search shows why the void-polarity contrast is a useful \emph{design heuristic} rather than an exact mathematical inversion:
 \begin{itemize}[leftmargin=*]
   \item \textbf{Go counterexamples:} (1)~\emph{False eyes} are enclosed empty intersections whose diagonal corners are controlled by the opponent, allowing the surrounding stones to be put into atari and captured despite enclosing multiple voids; (2)~\emph{dead eye shapes} (e.g., bulky five) enclose multiple connected empty intersections yet can be reduced to a single eye by a vital-point placement; (3)~\emph{seki} (mutual life) demonstrates that a group can live with zero or one eye, refuting necessity.
@@ -209,12 +209,12 @@ Thus, negative space is not uniformly ``bad'' in Tetris or uniformly ``good'' in
   \label{fig:annihilation}
 \end{figure*}
 
-\section*{Clearing Mechanics and Spatial Forces}
+\section{Clearing Mechanics and Spatial Forces}
 \label{sec:annihilation}
 
 Both games feature discrete board-clearing transitions (Fig.~\ref{fig:annihilation}a), summarized as design contrasts in Table~\ref{tab:comparison}.
 
-\subsection*{1D Linear Saturation vs.\ 2D Perimeter Enclosure}
+\subsection{1D Linear Saturation vs.\ 2D Perimeter Enclosure}
 In Tetris, clearing occurs along a 1D row when occupancy reaches unity:
 \begin{equation}
   \rho(y) = \frac{1}{W} \sum_{x=0}^{W-1} \mathbf{1}_{\text{occupied}}(x, y) = 1.0,
@@ -222,36 +222,37 @@ In Tetris, clearing occurs along a 1D row when occupancy reaches unity:
 \end{equation}
 triggering a downward shift $\sigma(x, y' - 1) \leftarrow \sigma(x, y')$ for all $y' > y$. In Go, clearing occurs along a 2D boundary when $|\mathcal{L}(\mathcal{C})| = 0$, extracting $\mathcal{C}$ without shifting neighboring stones.
 
-\subsection*{Gravity vs.\ Heuristic Influence}
+\subsection{Gravity vs.\ Heuristic Influence}
 Tetris imposes a literal downward force that creates an irreversible stacking order until rows clear. Go has no physical gravity; instead, players reason about board-wide \emph{influence} (\emph{moyo}), which can be modeled heuristically as a decaying potential field $\Phi(\vec{x}) = \sum_{i \in B} K(\|\vec{x} - \vec{x}_i\|_1) - \sum_{j \in W} K(\|\vec{x} - \vec{x}_j\|_1)$ with $K(r) = \exp(-r/\lambda)$. This potential is an illustrative design model rather than a rule of Go.
 
-\section*{A Small, Testable Hybrid Ruleset: Capillary Tetromino-Go (v0.1)}
+\section{A Small, Testable Hybrid Ruleset}
 \label{sec:hybrid}
 
 Rather than leaving the synthesis conceptual, we specify a minimal, deterministic prototype ruleset (\textbf{v0.1}) designed to be implemented and unit-tested before any full fluid-physics rendering is added (Fig.~\ref{fig:annihilation}b):
 
 \begin{enumerate}[leftmargin=*, label=\arabic*.]
   \item \textbf{Board and Players:} A bounded $9 \times 9$ grid $G = (V, E)$ with $1 \le x, y \le 9$ ($y=1$ bottom, $y=9$ top). Two players (\textbf{Black} and \textbf{White}) alternate turns.
-  \item \textbf{Deterministic Piece Queue:} Both players draw from a shared, seeded 7-bag queue of the seven one-sided tetrominoes $\{I, O, T, S, Z, J, L\}$, with the next 3 pieces visible to both players.
-  \item \textbf{Turn Action (Choose One):} On a turn, the active player either:
+  \item \textbf{Deterministic Piece Queue:} Both players draw from a shared 7-bag queue of the seven one-sided tetrominoes $\{I, O, T, S, Z, J, L\}$, shuffled per bag via Fisher--Yates using a fixed-seed PCG32 PRNG, with the next 3 pieces visible to both players.
+  \item \textbf{Turn Action (Choose One):} On a turn, the active player chooses one of three actions:
     \begin{itemize}[leftmargin=1.2em]
-      \item \emph{Cascade Drop}: Rotates the active tetromino and drops it vertically from $y=9$ until it rests on $y=1$ or an occupied cell (all 4 cells must land in bounds on empty cells); or
-      \item \emph{Single-Stone Anchor}: Discards the active tetromino and places one monomino stone on any empty legal intersection (preserving tactical eye-making and capture plays).
+      \item \emph{Cascade Drop}: Rotates the active tetromino, aligns it horizontally within $1 \le x \le 9$ above $y=9$, and drops it vertically until any cell rests on $y=1$ or directly above an occupied cell; if any resting cell extends above $y=9$ or collides with an occupied cell, that drop is \emph{illegal};
+      \item \emph{Single-Stone Anchor}: Consumes the active tetromino and places one monomino stone on any empty legal intersection (preserving tactical eye-making and capture plays); or
+      \item \emph{Pass}: Places no stone, leaves the piece queue unchanged, and yields the turn.
     \end{itemize}
-  \item \textbf{Deterministic Resolution Order:} After placement, the engine executes four atomic steps:
+  \item \textbf{Transactional Resolution Order:} Placement actions are evaluated on a candidate copy of the state before committing:
     \begin{enumerate}[label=(\alph*), leftmargin=1.5em]
-      \item \emph{Opponent 2D capture:} Remove all opponent chains $\mathcal{C}$ with $|\mathcal{L}(\mathcal{C})| = 0$; award $+|\mathcal{C}|$ capture points to the mover.
-      \item \emph{Suicide check:} If any newly placed friendly chain still has $|\mathcal{L}(\mathcal{C})| = 0$ after step (a), the move is \emph{illegal} and rejected.
-      \item \emph{1D row saturation:} Simultaneously identify all rows $y$ with $\rho(y) = 1.0$ (counting both colors), clear them, award $+9$ line points per cleared row to the mover, and shift overlying rows downward.
-      \item \emph{Post-collapse capture:} Re-evaluate $|\mathcal{L}(\mathcal{C})| = 0$ for both colors (opponent first, then mover) to resolve any groups enclosed by the downward shift.
+      \item \emph{Opponent 2D capture:} Remove all opponent chains $\mathcal{C}$ with $|\mathcal{L}(\mathcal{C})| = 0$; tentatively credit $+|\mathcal{C}|$ capture points to the mover.
+      \item \emph{Suicide check and rollback:} If any newly placed friendly chain still has $|\mathcal{L}(\mathcal{C})| = 0$ after step (a), the move is \emph{illegal} and rejected atomically—restoring the prior board, both players' point totals, and the piece queue unchanged so the mover must select another legal action.
+      \item \emph{1D row saturation:} Commit the board, capture points, and queue advance; simultaneously clear all rows $y$ with $\rho(y) = 1.0$ (counting both colors), award $+9$ line points per cleared row to the mover, and shift overlying rows downward.
+      \item \emph{Post-collapse capture:} Re-evaluate $|\mathcal{L}(\mathcal{C})| = 0$ (opponent first, then mover). Any removed opponent chain awards $+|\mathcal{C}|$ capture points to the mover; any removed friendly chain awards $+|\mathcal{C}|$ capture points to the opponent.
     \end{enumerate}
-  \item \textbf{Termination and Scoring:} The game ends after two consecutive passes, when no legal move exists, or after 60 turns. Score is $\text{stones on board} + \text{capture points} + \text{line points}$.
+  \item \textbf{Termination and Per-Player Scoring:} The game ends after two consecutive passes, when the \emph{active player} has no legal placement (neither Cascade Drop nor Single-Stone Anchor is legal), or after 60 plies (30 turns per player). Each player $p \in \{\text{Black}, \text{White}\}$ scores $\text{Score}(p) = |\text{stones}_p| + \text{capture\_points}[p] + \text{line\_points}[p]$; higher score wins, and equal scores result in a draw.
 \end{enumerate}
 
-\subsection*{Testable Invariants for Prototype Verification}
+\subsection{Testable Invariants for Prototype Verification}
 Any implementation of v0.1 should be verified against at least three concrete edge-case tests: (i)~a placement that simultaneously completes a full row and encloses an opponent chain must resolve capture before row collapse (step 4a before 4c); (ii)~a cascade drop whose resulting chain has zero liberties without capturing an opponent must be rejected as illegal suicide (step 4b); and (iii)~a downward shift after a row clear that seals a previously open group must trigger post-collapse capture deterministically (step 4d).
 
-\section*{Discussion and Limitations}
+\section{Discussion and Limitations}
 \label{sec:discussion}
 
 Reframing the Go--Tetris comparison as an exploratory design study clarifies what the analogy can and cannot support. It does not establish a formal mathematical duality between the two games, and counterexamples quickly refute naive claims such as ``all voids in Tetris are fatal'' or ``two enclosed voids are equivalent to life in Go.'' What survives scrutiny is a productive design tension: combining 1D row compaction with 2D liberty enclosure creates immediate trade-offs between filling horizontal lines and preserving internal eyes.
@@ -262,7 +263,7 @@ This manuscript is intentionally limited to conceptual framing and ruleset speci
 No implementation or automated test suite for \emph{Capillary Tetromino-Go} is included in this repository directory, and none is claimed here. A separate standard Droplet Go board exists in the portfolio web application (\url{https://erick-iig.web.app/}), but the hybrid v0.1 ruleset specified above is currently a design blueprint awaiting prototype implementation and testing in the Go Thinking Lab.
 
 \section*{Author Contributions}
-The Intelligent Interfaces Group conceived the design comparison, corrected the geometric and ruleset formulations, designed the figures, and wrote the manuscript.
+The Intelligent Interfaces Group conceived the design comparison, corrected the geometric and ruleset formulations, designed the figures, and wrote the manuscript with the assistance from LLMs within VS Code.
 
 \section*{Competing Interests}
 The authors declare no competing interests.
