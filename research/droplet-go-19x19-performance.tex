@@ -14,7 +14,7 @@
 \title{Why a 19-by-19 Web Go Board Slows Down}
 \subtitle{Static Analysis, Compiler Verification, and a Profiling Protocol for Droplet Go}
 
-\author{Erick Oduniyi}
+\author{Intelligent Interfaces Group}
 
 \begin{abstract}
 Interactive web board games that feel instantaneous on small grids can degrade
@@ -29,7 +29,7 @@ the single hovered empty intersection, not all 361 cells. Three narrower
 candidate bottlenecks remain: (1)~monolithic store emissions from pointer hover
 and an unconditional 400\,ms cleanup timer that repeatedly recompute
 \texttt{capillaryBridges} across 361 intersections and dirty per-cell signals;
-(2)~main-thread AI evaluation that clones the board twice per candidate move;
+(2)~main-thread AI evaluation that clones the board twice per legal move;
 and (3)~potential browser- and GPU-dependent compositing costs from
 \texttt{backdrop-filter} over animated scenes and per-line SVG drop shadows.
 Because no runtime traces have yet been collected on either desktop or mobile,
@@ -38,7 +38,7 @@ mitigations, and define a two-device profiling protocol to establish the true
 bottlenecks empirically.
 \end{abstract}
 
-\keywords{web performance, reactive UI, Svelte 5, Go, 19-by-19 board, profiling}
+\keywords{web performance, reactive UI, Svelte 5, lazy derived signals, static analysis, compiler verification, browser compositing, SVG filters, game AI heuristics, Go (weiqi), 19-by-19 board, cross-device profiling}
 
 \begin{document}
 
@@ -54,12 +54,11 @@ of \texttt{portfolio-app}, rapid $19\times 19$ play slows down noticeably on
 desktop, whereas mobile phones appear to handle the same board size and pace
 more smoothly.
 
-This short paper records a pre-experimental static performance analysis without
-modifying production code. We inspect the Svelte~5 component, reactive store,
-AI heuristic, and rendering layers; cross-check reactive behavior against the
-compiled client JavaScript; propose targeted mitigations; and specify a
-controlled desktop-and-mobile profiling protocol. Every performance explanation
-here is a source-grounded hypothesis, not a measured conclusion.
+This pre-experimental static analysis modifies no production code. We inspect
+the Svelte~5 component, store, AI heuristic, and rendering layers; verify
+reactive behavior against compiled client JavaScript; propose mitigations; and
+define a two-device profiling protocol. All explanations remain testable
+hypotheses, not measured conclusions.
 
 \section{System Overview}
 
@@ -99,8 +98,8 @@ through source inspection and Svelte~5 compiler verification.
       hit the 400\,ms timer \\
     Main-thread AI heuristic evaluation &
       Each AI move in \texttt{vs-ai} mode &
-      Double \texttt{cloneBoard} + repeated neighbor BFS per empty cell
-      ($\sim 600$ clones/move early on $19\times 19$) &
+      Two \texttt{cloneBoard} calls + repeated neighbor BFS per legal move
+      ($\sim 600$ clones when $\sim 300$ moves are legal) &
       Isolated to \texttt{vs-ai}; varies with single-thread JS engine speed \\
     Blur \& per-line SVG drop shadows &
       Frames during background animation or board updates &
@@ -111,7 +110,7 @@ through source inspection and Svelte~5 compiler verification.
   \end{tabular}
 \end{table*}
 
-\subsection{Monolithic Store Churn (and a Refuted Hypothesis)}
+\subsection{Store Churn and Lazy Legality}
 
 Each cell in the nested $N \times N$ template loop declares:
 \begin{quote}
@@ -146,18 +145,19 @@ and re-runs \code{isLegalMove} once if a cell is hovered. Because touch devices
 rarely emit continuous hover events, store churn during rapid pointer movement
 is a plausible—though unmeasured—contributor to the desktop--mobile gap.
 
-\subsection{Main-Thread AI Allocation Overhead}
+\subsection{Main-Thread AI Allocations}
 
 In \code{vs-ai} mode, the AI iterates over every empty intersection on the main
-thread and calls both \code{isLegalMove} and \code{evaluateMoveHeuristic}. Each
-candidate move clones the board twice, runs \code{findGroup} on adjacent
-opponent groups twice (once for captures, once for atari), and recomputes
-\code{getStarPoints} inside the loop. On an early $19\times 19$ board with
-$\sim 300$ empty cells, a single AI response performs $\sim 600$ synchronous
-board clones. If desktop pauses occur specifically when the AI responds, this
-loop is a primary suspect.
+thread, calling \code{isLegalMove} and then—only for legal moves—%
+\code{evaluateMoveHeuristic}. Ko points are rejected before cloning, and
+illegal suicide candidates are cloned once without scoring; each \emph{legal}
+candidate clones the board twice, runs \code{findGroup} on adjacent opponent
+groups twice (captures, then atari), and recomputes \code{getStarPoints} inside
+the loop. On an early $19\times 19$ board with $\sim 300$ legal moves, one AI
+turn performs $\sim 600$ synchronous board clones. If desktop pauses occur
+specifically when the AI responds, this loop is a primary suspect.
 
-\subsection{Candidate Rendering and Compositing Costs}
+\subsection{Rendering and Compositing}
 
 Two CSS/SVG effects are candidates for rendering overhead, though their actual
 cost depends strongly on browser engine, compositor caching, and GPU driver:
@@ -172,54 +172,54 @@ cost depends strongly on browser engine, compositor caching, and GPU driver:
     $19\times 19$; whether the browser batches or evaluates those filter passes
     separately is engine- and GPU-dependent.
 \end{itemize}
-The static \code{winter-moon.jpg} backdrop photo itself is unlikely to add
-per-frame cost; any difference between \code{ocean} and \code{winter} is more
-likely tied to their animated layers.
+The static \code{winter-moon.jpg} photo adds negligible per-frame cost; any
+\code{ocean} vs.\ \code{winter} gap likely stems from animated layers.
 
 \section{Proposed Mitigations}
 
-Pending confirmation from profiling, each candidate admits a low-risk fix:
+Pending profiling confirmation, each candidate admits a targeted fix:
 \begin{enumerate}
-  \item \textbf{Decouple hover and idle cleanup from the game store.} Move
-    \code{hoverCoord} to local component \code{\$state}, short-circuit
-    \code{cleanOldEvaporations} when \code{evaporatingStones} is empty or
-    unchanged (or replace the interval with a capture-triggered timeout), and
-    memoize \code{capillaryBridges} by board reference rather than full store
-    identity.
-  \item \textbf{Reduce AI allocations before adding a Worker.} Combine legality
-    and heuristic scoring into a single pass over a reusable flat
-    \code{Uint8Array} with temporary in-place placement and undo, hoisting
-    \code{getStarPoints} outside the loop. Offload AI to a Web Worker if traces
-    still show main-thread stalls or if multi-ply search is added later.
-  \item \textbf{Simplify filters only if paint/composite dominates.} Group
-    bridge lines under a single \code{<g>} with one shared \code{drop-shadow}
-    (or omit bridge shadows on $19\times 19$), add
-    \code{contain: layout style paint} to \code{.goban-surface}, and consider a
-    lightweight $19\times 19$ mode that relaxes \code{backdrop-filter}.
+  \item \textbf{Decouple hover and idle cleanup (low risk).} Move
+    \code{hoverCoord} to local \code{\$state}, short-circuit
+    \code{cleanOldEvaporations} when empty or unchanged (or trigger a timeout
+    on capture), and memoize \code{capillaryBridges} by board reference.
+  \item \textbf{Reduce AI allocations (moderate risk; test equivalence).}
+    Merge legality and scoring into one pass over a flat \code{Uint8Array} with
+    in-place placement/undo and hoisted \code{getStarPoints}. Because captures,
+    ko, and restoration are error-prone in place, gate this rewrite on
+    equivalence tests against the current logic. Use a Web Worker only if
+    main-thread stalls persist or multi-ply search is added.
+  \item \textbf{Simplify filters if paint dominates (low risk).} Share one
+    \code{drop-shadow} on a single bridge \code{<g>} (or omit on $19\times 19$),
+    add \code{contain: layout style paint} to \code{.goban-surface}, and
+    consider relaxing \code{backdrop-filter} on $19\times 19$.
 \end{enumerate}
 
 \section{Two-Device Profiling Protocol}
 
-Record paired traces on \emph{both} desktop (DevTools / Web Inspector) and
-remote-inspected mobile on $19\times 19$ across four conditions:
+Record paired desktop (DevTools / Web Inspector) and remote-inspected mobile
+traces on $19\times 19$ from repeatable positions (empty and a fixed midgame),
+measuring input-to-paint latency, frame time, and long tasks:
 \begin{enumerate}
-  \item \textbf{Hover vs.\ tap (2-player, empty, 3\,s):} Sweep the desktop
-    pointer briskly without clicking; compare scripting time in
-    \code{capillaryBridges} and signals against mobile.
-  \item \textbf{Idle baseline (2-player, empty, 3\,s):} Check for periodic
-    400\,ms spikes from \code{cleanOldEvaporations} on both devices.
-  \item \textbf{2-player vs.\ \code{vs-ai}:} Play rapid moves and measure
-    post-click main-thread tasks in \code{evaluateMoveHeuristic}.
-  \item \textbf{Scene and filter toggles (half-full $19\times 19$):} Compare
-    \code{ocean} vs.\ \code{winter}, and toggle \code{backdrop-filter} and
-    \code{drop-shadow} to isolate paint/compositing costs.
+  \item \textbf{Comparable move sequence (2-player, both devices):} Play the
+    same fixed 20-move rapid sequence on desktop and mobile; compare per-move
+    input-to-paint latency and frame times.
+  \item \textbf{Desktop hover sweep \& idle baseline (empty, 3\,s):} Sweep the
+    desktop pointer without clicking to isolate hover churn, and record a 3\,s
+    idle trace on both devices for 400\,ms \code{cleanOldEvaporations} spikes.
+  \item \textbf{2-player vs.\ \code{vs-ai}:} Because \code{triggerAiMove} and
+    \code{evaluateMoveHeuristic} are private and stochastic, use a dev-only
+    harness to load fixed board/ko snapshots and time the full AI pass
+    (\code{isLegalMove} plus scoring), separate from the 650\,ms delay.
+  \item \textbf{Scene and filter toggles (fixed midgame):} Compare \code{ocean}
+    vs.\ \code{winter}, toggling \code{backdrop-filter} and \code{drop-shadow}
+    to isolate paint/compositing frame times.
 \end{enumerate}
 
 \section{Limitations}
 
-No CPU flamegraphs, allocation profiles, or GPU frame timelines have been
-recorded yet on either desktop or mobile. The relative weight of store churn,
-AI evaluation, and compositing—and the cause of the desktop--mobile gap—remain
-open until Section~5 traces are collected.
+No CPU flamegraphs, allocation profiles, or GPU timelines have been collected
+yet on desktop or mobile; the relative weight of store churn, AI, and
+compositing remains open until Section~5 traces run.
 
 \end{document}
