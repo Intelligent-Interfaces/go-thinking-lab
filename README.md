@@ -34,7 +34,7 @@ fictional representation of Go, and examining real AI research.
 
 ## Related local material
 
-- [Go–Tetris duality research](/research/games/go-tetris-duality/README.md)
+- [Go–Tetris duality research](/research/go-tetris-duality)
 - [DeepMind Research repository](https://github.com/google-deepmind/deepmind-research)
 
 The DeepMind repository is a collection of code accompanying research
